@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Savings projection</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f8fa;
+        --panel: #fff;
+        --line: #d0d7de;
+        --text: #1f2328;
+        --muted: #656d76;
+        --accent: #0969da;
+        --goal: #1a7f37;
+        --tl-payout: #9a6700;
+        --tl-goal-hit: #6639ba;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --panel: #161b22;
+          --line: #30363d;
+          --text: #e6edf3;
+          --muted: #8b949e;
+          --accent: #58a6ff;
+          --goal: #3fb950;
+          --tl-payout: #d4a72c;
+          --tl-goal-hit: #a371f7;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+        background: var(--bg); color: var(--text);
+        overflow: hidden;
+      }
+      .wrap {
+        max-width: 1440px; height: 100%; margin: 0 auto;
+        padding: 10px 14px 12px;
+        display: flex; flex-direction: column; gap: 8px; min-height: 0;
+      }
+      h1 { font-size: 1rem; margin: 0; font-weight: 600; }
+      .app-header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; flex-shrink: 0; }
+      .app-header .grow { flex: 1 1 8rem; min-width: 0; }
+      .app-header label { margin: 0; }
+      .app-header input, .app-header select { font-size: 12px; padding: 5px 7px; }
+      .app-main {
+        flex: 1; min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+        gap: 10px;
+      }
+      @media (max-width: 900px) {
+        body { overflow: auto; height: auto; }
+        html { height: auto; }
+        .wrap { height: auto; min-height: 100%; }
+        .app-main { grid-template-columns: 1fr; }
+        .plan-col { max-height: none; }
+        .results-col { min-height: 50vh; }
+      }
+      .plan-col, .results-col {
+        min-height: 0;
+        border: 1px solid var(--line); border-radius: 8px;
+        background: var(--panel);
+      }
+      .plan-col { overflow-y: auto; padding: 10px 12px; }
+      .results-col { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+      .plan-acc { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+      .plan-acc summary {
+        cursor: pointer; padding: 8px 10px; font-weight: 600; font-size: 12px;
+        list-style: none; user-select: none;
+      }
+      .plan-acc summary::-webkit-details-marker { display: none; }
+      .plan-acc summary::before { content: '▸ '; color: var(--muted); }
+      .plan-acc[open] summary::before { content: '▾ '; }
+      .plan-acc .acc-body { padding: 0 10px 10px; }
+      .plan-col .explain { font-size: 10px; line-height: 1.25; margin-bottom: 3px; }
+      .plan-col label { margin-bottom: 6px; font-size: 11px; }
+      .plan-col .goal-grid { grid-template-columns: 1fr; }
+      .wrap > form { flex: 1; min-height: 0; }
+      .result-tabs {
+        display: flex; gap: 2px; padding: 8px 8px 0; flex-shrink: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .result-tabs button {
+        border: none; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0;
+        background: transparent; padding: 6px 12px; font-size: 12px; color: var(--muted);
+      }
+      .result-tabs button.active {
+        color: var(--accent); border-bottom-color: var(--accent); font-weight: 600;
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+      }
+      .result-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; }
+      .result-pane.active { display: block; }
+      .result-pane.fill { display: none; flex-direction: column; }
+      .result-pane.fill.active { display: flex; overflow: hidden; }
+      .result-pane.fill .playbook-scroll { flex: 1; min-height: 0; max-height: none; margin-top: 6px; }
+      .verdict {
+        padding: 10px 12px; margin-bottom: 8px;
+        border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+      }
+      .verdict[data-tone="ok"] { border-color: var(--goal); background: color-mix(in srgb, var(--goal) 8%, var(--panel)); }
+      .verdict[data-tone="bad"] { border-color: #cf222e; background: color-mix(in srgb, #cf222e 8%, var(--panel)); }
+      .verdict[data-tone="mid"] { border-color: #bf8700; background: color-mix(in srgb, #bf8700 8%, var(--panel)); }
+      .verdict-title { font-size: 14px; font-weight: 600; margin: 0 0 4px; line-height: 1.35; }
+      .verdict-sub { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.4; }
+      .view-bar {
+        flex-shrink: 0; padding: 6px 10px 8px; border-bottom: 1px solid var(--line);
+        display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--bg);
+      }
+      .view-bar .view-ctl { margin: 0; font-size: 11px; }
+      .view-bar select { width: auto; min-width: 9rem; font-size: 12px; padding: 4px 6px; }
+      .metric-toggles { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 11px; }
+      .metric-toggles label { display: inline-flex; align-items: center; gap: 4px; margin: 0; color: var(--text); font-weight: 500; cursor: pointer; }
+      .metric-toggles input { width: auto; margin: 0; }
+      .chart-legend-hint { font-size: 11px; color: var(--muted); margin: 0 0 6px; }
+      .deposit-diff {
+        font-size: 11px; margin: 0 0 8px; padding: 8px 10px;
+        border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+      }
+      .deposit-diff h4 { margin: 0 0 6px; font-size: 11px; font-weight: 600; color: var(--text); }
+      .deposit-diff table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .deposit-diff th, .deposit-diff td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+      .deposit-diff th:first-child, .deposit-diff td:first-child { text-align: left; }
+      .deposit-diff th { color: var(--muted); font-weight: 600; }
+      .deposit-diff td.diff-better { color: var(--goal); font-weight: 600; }
+      .deposit-diff td.diff-worse { color: #cf222e; font-weight: 600; }
+      .deposit-diff td.diff-neutral { color: var(--muted); }
+      .deposit-diff .explain { margin: 6px 0 0; }
+      .section-title { font-size: 12px; margin: 0 0 6px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+      .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+      label { display: block; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+      label > span:first-child { display: block; margin-bottom: 2px; font-weight: 600; color: var(--text); }
+      .explain { display: block; font-size: 11px; font-weight: 400; line-height: 1.35; color: var(--muted); margin: 0 0 5px; }
+      .chart-box .explain { margin: -2px 0 8px; }
+      .stat .explain { margin: 4px 0 0; font-size: 10px; line-height: 1.3; }
+      input, select, button { font: inherit; }
+      input, select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      button { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+      button:disabled { opacity: 0.45; cursor: default; }
+      #status { font-size: 11px; color: var(--muted); text-align: right; min-height: 16px; }
+      .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
+      .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+      .stat dt { font-size: 10px; color: var(--muted); margin: 0; }
+      .stat dd { margin: 1px 0 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .stats.compact .explain { display: none; }
+      .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .charts .wide { grid-column: 1 / -1; }
+      @media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
+      .chart-box { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px 4px; }
+      .chart-box h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+      .chart-box .explain { display: none; }
+      .chart-box canvas { width: 100% !important; min-height: 160px; max-height: 220px; }
+      .chart-box.tall canvas { min-height: 200px; max-height: 280px; }
+      #tabOverview .chart-box { border: none; padding: 0; background: transparent; }
+      .chart-stack { display: flex; flex-direction: column; gap: 10px; }
+      .chart-stack .chart-box canvas { min-height: 140px; max-height: 200px; }
+      .chart-stack .chart-box.primary canvas { min-height: 160px; max-height: 220px; }
+      #tabNumbers.result-pane.fill { display: none; }
+      #tabNumbers.result-pane.fill.active { display: flex; flex-direction: column; }
+      .charts-ctl { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+      .charts-ctl label { margin: 0; display: flex; align-items: center; gap: 4px; }
+      .charts-ctl select { width: auto; min-width: 8rem; }
+      .table-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin: 14px 0 6px; }
+      .table-head h2 { margin: 0; font-size: 14px; }
+      .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+      .tabs button { font-size: 12px; padding: 4px 8px; }
+      .tabs button.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+      .scroll { overflow: auto; max-height: 380px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+      th, td { padding: 4px 7px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+      th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+      thead th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+      tr.mark { background: color-mix(in srgb, var(--goal) 14%, transparent); }
+      .freq-extra { display: none; }
+      .freq-extra.visible { display: block; }
+      .goal-row { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+      .goal-row h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+      .goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .goal-grid label { margin-bottom: 4px; }
+      .check { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; color: var(--text); font-weight: 600; }
+      .goal-row .explain { margin-bottom: 8px; }
+      .check input { width: auto; }
+      .goal-after { margin-top: 10px; padding: 10px 10px 4px; border-radius: 6px; border: 1px dashed var(--line); }
+      .goal-after legend { font-size: 12px; font-weight: 600; color: var(--text); padding: 0 4px; }
+      .goal-after .explain { margin-bottom: 8px; }
+      .playbook-scroll {
+        border: 1px solid var(--line); border-radius: 6px;
+        background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+      }
+      .tl-legend {
+        display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+        margin: 0 0 8px; padding: 6px 8px; border-radius: 6px;
+        border: 1px solid var(--line); background: var(--bg); font-size: 10px; color: var(--muted);
+      }
+      .tl-legend strong { color: var(--text); font-weight: 600; margin-right: 4px; }
+      .tl-legend .tl-badge { font-size: 9px; padding: 2px 6px; }
+      table.playbook {
+        width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.45;
+      }
+      table.playbook th, table.playbook td {
+        padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top;
+      }
+      table.playbook thead th {
+        position: sticky; top: 0; z-index: 3;
+        background: var(--panel); font-size: 10px; color: var(--muted);
+        text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;
+        box-shadow: 0 1px 0 var(--line);
+      }
+      table.playbook .tl-col-bal {
+        text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
+        font-weight: 600; font-size: 11px;
+      }
+      table.playbook tr.deposit { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+      table.playbook tr.month-end { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+      table.playbook tr.goal-hit {
+        background: color-mix(in srgb, var(--tl-goal-hit) 16%, transparent);
+        border-left: 3px solid var(--tl-goal-hit);
+      }
+      table.playbook tr.month-band td {
+        position: sticky; top: 27px; z-index: 2;
+        padding: 5px 10px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+        text-transform: uppercase; color: var(--muted);
+        background: color-mix(in srgb, var(--bg) 88%, var(--panel));
+        border-top: 2px solid color-mix(in srgb, var(--line) 70%, var(--accent));
+        border-bottom: 1px solid var(--line);
+      }
+      .tl-col-when { width: 6.5rem; min-width: 6.5rem; }
+      .tl-date { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .tl-badge {
+        display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: 0.03em;
+        text-transform: uppercase; padding: 2px 6px; border-radius: 4px; line-height: 1.3;
+      }
+      .tl-badge-deposit { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+      .tl-badge-month { color: color-mix(in srgb, var(--accent) 80%, var(--text)); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+      .tl-badge-goal { color: var(--tl-goal-hit); background: color-mix(in srgb, var(--tl-goal-hit) 20%, transparent); }
+      .tl-col-narr { color: var(--text); }
+      .tl-token {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 10.5px; padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+      }
+      .tl-money { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
+      .tl-tag-reinvest { color: var(--goal); background: color-mix(in srgb, var(--goal) 16%, transparent); font-weight: 600; }
+      .tl-tag-payout { color: var(--tl-payout); background: color-mix(in srgb, var(--tl-payout) 18%, transparent); font-weight: 600; }
+      .tl-kw { font-weight: 600; }
+      .tl-kw-deposit { color: var(--accent); }
+      .tl-kw-interest { color: var(--goal); }
+      .tl-goal-line {
+        margin-top: 6px; padding: 4px 8px; border-radius: 4px; font-size: 10.5px; line-height: 1.4;
+        border-left: 3px solid var(--line);
+      }
+      .tl-goal-met {
+        color: var(--goal); background: color-mix(in srgb, var(--goal) 10%, transparent);
+        border-left-color: var(--goal);
+      }
+      .tl-goal-miss {
+        color: var(--muted); background: color-mix(in srgb, var(--muted) 8%, transparent);
+        border-left-color: var(--muted);
+      }
+      .tl-streak {
+        font-family: ui-monospace, monospace; font-weight: 700;
+        padding: 0 4px; border-radius: 3px;
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+      }
+      .tl-goal-met .tl-streak { color: var(--goal); }
+      .tl-milestone-title { font-weight: 600; color: var(--tl-goal-hit); margin-bottom: 2px; }
+      .tl-milestone-detail { font-size: 10.5px; color: var(--text); }
+      .tl-drip-on { color: var(--goal); font-weight: 600; }
+      .tl-drip-off { color: var(--tl-payout); font-weight: 600; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+  </head>
+  <body>
+    <div class="wrap">
+      <form id="form" style="display:flex;flex-direction:column;flex:1;min-height:0;gap:8px">
+        <header class="app-header">
+          <h1>Savings projection</h1>
+          <label class="grow"><span>Plan name</span>
+            <input id="scenarioName" type="text" placeholder="Auto-saved on this device" />
+          </label>
+          <label class="grow"><span>Plans</span>
+            <select id="scenarioList">
+              <option value="__new__">Start a new plan…</option>
+            </select>
+          </label>
+          <p id="status" aria-live="polite" style="margin:0;align-self:center;font-size:11px;color:var(--muted)"></p>
+        </header>
+
+        <div class="app-main">
+          <aside class="plan-col" id="planEditor">
+            <details class="plan-acc" open>
+              <summary>Account</summary>
+              <div class="acc-body">
+                <div class="two">
+                  <label><span>Start date</span><input name="startDate" type="date" required /></label>
+                  <label><span>Months to reach goals</span><span class="explain">How long you are willing to work toward configured goals.</span><input name="planMonths" type="number" min="1" max="600" step="1" value="36" /></label>
+                  <label id="monthsAfterGoalsWrap"><span>Months after goals are met</span><span class="explain">Income-goal mode only: keep projecting after steps complete (0 = stop).</span><input name="monthsAfterGoals" type="number" min="0" max="600" step="1" value="24" /></label>
+                  <label><span>Opening balance</span><input name="startingBalance" type="number" min="0" step="0.01" value="500" /></label>
+                  <label><span>Interest rate (%)</span><span class="explain">The rate your bank quotes. Interest is credited at each month-end (balance × rate% ÷ 12).</span><input name="annualRatePercent" type="number" min="0" step="0.01" value="3" /></label>
+                </div>
+                <label><span>Currency</span><input name="currency" type="text" maxlength="8" value="CAD" /></label>
+              </div>
+            </details>
+            <details class="plan-acc" open>
+              <summary>Deposits</summary>
+              <div class="acc-body">
+                <label><span>Each deposit</span><input name="depositAmount" type="number" min="0" step="0.01" value="500" /></label>
+                <label><span>Schedule</span><span class="explain" id="depositFreqHint" aria-live="polite">Every 7 days from start date.</span>
+                  <select name="depositFrequency" id="depositFrequency">
+                    <option value="weekly" selected>Every 7 days</option>
+                    <option value="biweekly">Every 14 days</option>
+                    <option value="monthly">Once a month</option>
+                    <option value="quarterly">Every quarter</option>
+                    <option value="yearly">Once a year</option>
+                    <option value="custom">Custom…</option>
+                    <option value="none">No more deposits</option>
+                  </select>
+                </label>
+                <label id="wrapIntervalDays" class="freq-extra"><span>Days between</span><input name="depositIntervalDays" type="number" min="1" max="3650" step="1" value="7" /></label>
+                <label id="wrapMonthlyDom" class="freq-extra"><span>Day of month</span><input name="monthlyDepositDay" type="number" min="1" max="31" step="1" placeholder="Start day" /></label>
+              </div>
+            </details>
+            <details class="plan-acc" open>
+              <summary>Goal</summary>
+              <div class="acc-body">
+                <p class="explain" style="margin:0 0 8px">Pick one aim. Income steps and target balance use the same deposit schedule above.</p>
+                <label class="check" style="margin:0"><input type="radio" name="goalMode" value="income" checked /> Monthly income from the bank (steps)</label>
+                <label class="check" style="margin:4px 0 10px"><input type="radio" name="goalMode" value="balance" /> Set account balance at end of plan</label>
+                <div id="incomeGoalPanel">
+                  <div id="goalLadder"></div>
+                  <div class="row" style="margin-top:4px"><button type="button" id="btnAddGoal" style="font-size:11px">+ Goal step</button></div>
+                </div>
+                <div id="balanceGoalPanel" hidden>
+                  <label><span>Target balance at end ($)</span><span class="explain">How much you want in the account on the last day of “months to reach goals”.</span>
+                    <input name="targetEndBalance" type="number" min="0" step="0.01" placeholder="e.g. 80000" />
+                  </label>
+                  <label class="check"><input name="balanceGoalDrip" type="checkbox" checked /> Let bank interest count (stays in account — lowers required deposits)</label>
+                  <p class="explain">Overview shows a suggested deposit for your weekly (or other) schedule. Uncheck to plan as if you took interest out each month.</p>
+                </div>
+              </div>
+            </details>
+          </aside>
+
+          <main class="results-col" id="resultsPane">
+            <nav class="result-tabs" aria-label="Results">
+              <button type="button" class="active" data-result-tab="tabOverview">Overview</button>
+              <button type="button" data-result-tab="tabTimeline">Timeline</button>
+              <button type="button" data-result-tab="tabCharts">Compare</button>
+              <button type="button" data-result-tab="tabNumbers">Numbers</button>
+            </nav>
+
+            <div class="view-bar">
+              <label class="view-ctl"><span>Time range</span>
+                <select id="viewPeriod" aria-label="Months to show">
+                  <option value="6">First 6 months</option>
+                  <option value="12">First 12 months</option>
+                  <option value="24">First 24 months</option>
+                  <option value="all" selected>Full projection</option>
+                  <option value="aftergoals">After goals met only</option>
+                </select>
+              </label>
+              <div class="metric-toggles" aria-label="Show on charts">
+                <span style="color:var(--muted);font-weight:600">Show:</span>
+                <label><input type="checkbox" id="mBalance" checked /> Account total</label>
+                <label><input type="checkbox" id="mGrowth" checked /> Growth from interest (stacked)</label>
+                <label><input type="checkbox" id="mInterest" checked /> Interest each month (bars)</label>
+                <label><input type="checkbox" id="mDeposits" /> Deposits each month</label>
+                <label><input type="checkbox" id="mGoal" /> Income goal line</label>
+                <label><input type="checkbox" id="mGoalMarks" checked /> Goal milestones</label>
+              </div>
+              <p id="viewRangeHint" class="explain" style="margin:0;flex:1 1 100%;display:none"></p>
+            </div>
+
+            <section class="result-pane active" id="tabOverview">
+              <div id="verdict" class="verdict" data-tone="mid" style="margin-top:0">
+                <p class="verdict-title" id="verdictTitle">Run a projection to see your summary.</p>
+                <p class="verdict-sub" id="verdictSub"></p>
+              </div>
+              <dl class="stats compact" id="stats"></dl>
+              <div id="depositAdviceDiff" class="deposit-diff" hidden aria-live="polite"></div>
+              <div class="row" style="margin-bottom:8px">
+                <button type="button" id="btnApplyAdvised" style="font-size:11px" disabled>Use suggested deposit amount</button>
+              </div>
+              <div class="chart-stack wide">
+                <article class="chart-box primary wide">
+                  <h3>Money in your account</h3>
+                  <p class="chart-legend-hint">Blue = opening cash + deposits. Green = interest left in the account (if you take interest out, green stays flat — see monthly chart below).</p>
+                  <canvas id="cBalance"></canvas>
+                </article>
+                <article class="chart-box wide">
+                  <h3>Bank interest each month</h3>
+                  <p class="chart-legend-hint">Separate scale so small monthly payouts stay visible (not crushed by account size).</p>
+                  <canvas id="cInterestMonthly"></canvas>
+                </article>
+              </div>
+            </section>
+
+            <section class="result-pane fill" id="tabTimeline">
+              <p class="chart-legend-hint" style="margin:0 0 6px">Uses the same time range as Overview. Highlights show money, interest, and goal progress at a glance.</p>
+              <div class="tl-legend" id="playbookLegend" aria-hidden="true">
+                <strong>Key</strong>
+                <span class="tl-badge tl-badge-deposit">Deposit</span>
+                <span class="tl-badge tl-badge-month">Month-end</span>
+                <span class="tl-badge tl-badge-goal">Milestone</span>
+                <span class="tl-token tl-money">$0.00</span>
+                <span class="tl-token tl-tag-reinvest">reinvested</span>
+                <span class="tl-token tl-tag-payout">to you</span>
+              </div>
+              <div class="scroll playbook-scroll" id="playByPlayFull"></div>
+            </section>
+
+            <section class="result-pane" id="tabCharts">
+              <article class="chart-box wide">
+                <h3>Each month: deposits vs interest</h3>
+                <p class="chart-legend-hint">Blue = you added. Green = bank interest. Easy way to see if interest is meaningful yet.</p>
+                <canvas id="cCompare"></canvas>
+              </article>
+              <article class="chart-box wide" style="margin-top:8px">
+                <h3>Where interest went</h3>
+                <p class="chart-legend-hint">Stayed in the account (grows balance) vs paid to you.</p>
+                <canvas id="cInterest"></canvas>
+              </article>
+            </section>
+
+            <section class="result-pane fill" id="tabNumbers">
+              <div class="table-head" style="margin-top:0">
+                <div class="tabs" id="rollupTabs">
+                  <button type="button" data-roll="deposits" class="active">Deposits</button>
+                  <button type="button" data-roll="monthly">Monthly</button>
+                  <button type="button" data-roll="yearly">By calendar year</button>
+                  <button type="button" data-roll="daily">Daily</button>
+                </div>
+                <button type="button" id="btnCsv" style="font-size:11px">Copy CSV</button>
+              </div>
+              <div class="scroll" style="flex:1;min-height:0;max-height:none;margin-top:6px">
+                <table id="tbl"><thead></thead><tbody></tbody></table>
+              </div>
+            </section>
+          </main>
+        </div>
+      </form>
+    </div>
+
+    <script>
+(function () {
+  const DB_NAME = 'savings-projection-v2';
+  const STORE = 'scenarios';
+  const META = 'meta';
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function toIso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseIso(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function addDays(d, n) {
+    const x = new Date(d.getTime());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  function addMonths(d, n) {
+    const x = new Date(d.getTime());
+    x.setMonth(x.getMonth() + n);
+    return x;
+  }
+  function endOfMonth(d) {
+    return new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  }
+  function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function monthKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function fmtDate(d) { return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
+
+  function depositAmount(params) {
+    return +params.depositAmount || +params.weeklyDeposit || 0;
+  }
+
+  function calendarDom(params, start) {
+    const n = +params.monthlyDepositDay;
+    return n >= 1 && n <= 31 ? n : start.getDate();
+  }
+
+  function dateOnDom(year, monthIndex, dom) {
+    const last = endOfMonth(new Date(year, monthIndex, 1)).getDate();
+    return new Date(year, monthIndex, Math.min(dom, last));
+  }
+
+  function nextDepositDate(current, params, start) {
+    const freq = params.depositFrequency || 'weekly';
+    if (freq === 'none') return null;
+    if (freq === 'weekly') return addDays(current, 7);
+    if (freq === 'biweekly') return addDays(current, 14);
+    if (freq === 'custom') return addDays(current, Math.max(1, Math.floor(+params.depositIntervalDays || 7)));
+    const dom = calendarDom(params, start);
+    if (freq === 'monthly') {
+      const n = addMonths(current, 1);
+      return dateOnDom(n.getFullYear(), n.getMonth(), dom);
+    }
+    if (freq === 'quarterly') {
+      const n = addMonths(current, 3);
+      return dateOnDom(n.getFullYear(), n.getMonth(), dom);
+    }
+    if (freq === 'yearly') {
+      const n = addMonths(current, 12);
+      return dateOnDom(n.getFullYear(), n.getMonth(), dom);
+    }
+    return addDays(current, 7);
+  }
+
+  function frequencySummary(params) {
+    const f = params.depositFrequency || 'weekly';
+    const map = {
+      weekly: '7d',
+      biweekly: '14d',
+      monthly: '/mo',
+      quarterly: '/qtr',
+      yearly: '/yr',
+      custom: '/' + Math.max(1, Math.floor(+params.depositIntervalDays || 7)) + 'd',
+      none: '—',
+    };
+    return map[f] || map.weekly;
+  }
+
+  function describeDepositSchedule(dep, currency) {
+    const ccy = (currency || 'CAD').toUpperCase();
+    const f = dep.depositFrequency || 'weekly';
+    const amt = +dep.depositAmount || 0;
+    if (f === 'none' || amt <= 0) return 'Stop contributing';
+    const when = {
+      weekly: 'every 7 days',
+      biweekly: 'every 14 days',
+      monthly: 'once a month',
+      quarterly: 'every quarter',
+      yearly: 'once a year',
+      custom: 'every ' + Math.max(1, Math.floor(+dep.depositIntervalDays || 7)) + ' days',
+    };
+    return fmt(amt, ccy) + ' ' + (when[f] || f);
+  }
+
+  function habitDepositParams(params) {
+    return {
+      depositAmount: depositAmount(params),
+      depositFrequency: params.depositFrequency || 'weekly',
+      depositIntervalDays: params.depositIntervalDays,
+      monthlyDepositDay: params.monthlyDepositDay,
+    };
+  }
+
+  function resolveAfterDeposit(goal, habit) {
+    const raw = goal.afterDepositAmount;
+    const amt = raw === '' || raw == null ? habit.depositAmount : +raw;
+    let freq = goal.afterDepositFrequency || 'same';
+    if (freq === 'same') freq = habit.depositFrequency;
+    if (!amt || amt <= 0 || freq === 'none') {
+      return { ...habit, depositAmount: 0, depositFrequency: 'none' };
+    }
+    return { ...habit, depositAmount: amt, depositFrequency: freq };
+  }
+
+  function scheduleFirstDeposit(fromDay, depParams, start) {
+    if (depParams.depositFrequency === 'none' || depParams.depositAmount <= 0) return null;
+    return new Date(fromDay.getTime());
+  }
+
+  /** Day loop with goal ladder: DRIP toggle + deposit changes after sustained targets */
+  function simulate(params, endDateInclusive) {
+    const start = parseIso(params.startDate);
+    const startBal = +params.startingBalance || 0;
+    const habit = habitDepositParams(params);
+    const ladder = params.goalLadder || [];
+    const monthlyRate = (+params.annualRatePercent || 0) / 100 / 12;
+
+    let bal = startBal;
+    let cumDep = startBal;
+    let cumReinvested = 0;
+    let cumWithdrawn = 0;
+    let depositIndex = 0;
+
+    let pursuing = ladder.length ? 0 : -1;
+    let consecutive = 0;
+    let drip = pursuing >= 0 ? ladder[0].dripBefore !== false : params.balanceGoalDrip !== false;
+    let activeDep = { ...habit };
+
+    const daily = [];
+    const deposits = [];
+    const monthlyMap = new Map();
+    const yearlyMap = new Map();
+    const transitions = [];
+
+    let nextDep = scheduleFirstDeposit(start, activeDep, start);
+    let day = new Date(start.getTime());
+    const end = new Date(endDateInclusive.getTime());
+    end.setHours(23, 59, 59, 999);
+
+    function touchMonth(key, date) {
+      if (!monthlyMap.has(key)) {
+        monthlyMap.set(key, {
+          key,
+          label: date.toLocaleDateString(undefined, { year: 'numeric', month: 'long' }),
+          startBalance: bal,
+          deposits: 0,
+          depositCount: 0,
+          interest: 0,
+          reinvested: 0,
+          withdrawn: 0,
+          phase: pursuing,
+          endingBalance: bal,
+        });
+      }
+      return monthlyMap.get(key);
+    }
+
+    function applyGoalTransition(iso, goalIndex) {
+      const g = ladder[goalIndex];
+      activeDep = resolveAfterDeposit(g, habit);
+      transitions.push({
+        step: goalIndex + 1,
+        date: iso,
+        target: g.targetMonthlyInterest,
+        afterSummary: describeDepositSchedule(activeDep, params.currency),
+        drip: g.dripAfter !== false,
+      });
+      pursuing = goalIndex + 1;
+      consecutive = 0;
+      drip = g.dripAfter !== false;
+      if (pursuing < ladder.length) drip = ladder[pursuing].dripBefore !== false;
+      const anchor = parseIso(iso);
+      nextDep = activeDep.depositFrequency === 'none' || activeDep.depositAmount <= 0
+        ? null
+        : nextDepositDate(anchor, activeDep, start);
+    }
+
+    while (day <= end) {
+      const iso = toIso(day);
+      const startDayBal = bal;
+      let depToday = 0;
+      const depAmt = activeDep.depositAmount;
+
+      if (nextDep && isSameDay(day, nextDep) && depAmt > 0) {
+        depositIndex += 1;
+        bal += depAmt;
+        cumDep += depAmt;
+        depToday = depAmt;
+        const mo = touchMonth(monthKey(day), day);
+        mo.deposits += depAmt;
+        mo.depositCount += 1;
+        deposits.push({
+          n: depositIndex,
+          date: iso,
+          deposit: depAmt,
+          phase: pursuing,
+          startingBalance: startDayBal,
+          endingBalance: bal,
+        });
+        nextDep = nextDepositDate(day, activeDep, start);
+        if (nextDep && nextDep > end) nextDep = null;
+      }
+
+      const eom = isSameDay(day, endOfMonth(day));
+      let intGross = 0;
+      let intToday = 0;
+      if (eom && monthlyRate > 0) {
+        intGross = bal * monthlyRate;
+        const mo = touchMonth(monthKey(day), day);
+        mo.interest = intGross;
+        mo.phase = pursuing;
+        if (drip) {
+          intToday = intGross;
+          bal += intGross;
+          cumReinvested += intGross;
+          mo.reinvested = intGross;
+        } else {
+          cumWithdrawn += intGross;
+          mo.withdrawn = intGross;
+        }
+
+        if (pursuing >= 0 && pursuing < ladder.length) {
+          const target = +ladder[pursuing].targetMonthlyInterest || 0;
+          const need = Math.max(1, +ladder[pursuing].sustainMonths || 1);
+          if (target > 0 && intGross >= target) consecutive += 1;
+          else consecutive = 0;
+          if (target > 0 && consecutive >= need) {
+            applyGoalTransition(iso, pursuing);
+          }
+        }
+      }
+
+      const y = String(day.getFullYear());
+      if (!yearlyMap.has(y)) {
+        yearlyMap.set(y, { year: y, deposits: 0, interest: 0, reinvested: 0, withdrawn: 0, depositCount: 0, endingBalance: bal });
+      }
+      const yr = yearlyMap.get(y);
+      if (depToday) {
+        yr.deposits += depToday;
+        yr.depositCount += 1;
+      }
+      if (intGross) {
+        yr.interest += intGross;
+        yr.reinvested += drip ? intGross : 0;
+        yr.withdrawn += drip ? 0 : intGross;
+      }
+
+      const moRow = monthlyMap.get(monthKey(day));
+      if (moRow) moRow.endingBalance = bal;
+
+      daily.push({
+        date: iso,
+        startingBalance: startDayBal,
+        deposit: depToday,
+        interest: intGross,
+        reinvested: drip && intGross ? intGross : 0,
+        endingBalance: bal,
+        depositIndex: depToday ? depositIndex : 0,
+        phase: pursuing,
+      });
+
+      yr.endingBalance = bal;
+      day = addDays(day, 1);
+    }
+
+    const monthly = Array.from(monthlyMap.values());
+    monthly.sort((a, b) => a.key.localeCompare(b.key));
+    monthly.forEach((m, i) => {
+      m.startBalance = i > 0 ? monthly[i - 1].endingBalance : startBal;
+    });
+
+    const yearly = Array.from(yearlyMap.values()).sort((a, b) => a.year.localeCompare(b.year));
+    let yStart = startBal;
+    yearly.forEach((y) => {
+      y.startingBalance = yStart;
+      yStart = y.endingBalance;
+    });
+
+    const firstTransition = transitions[0] || null;
+    const markKey = firstTransition
+      ? monthly.find((m) => m.key.startsWith(firstTransition.date.slice(0, 7)))?.key
+      : null;
+
+    return {
+      daily,
+      deposits,
+      monthly,
+      yearly,
+      transitions,
+      totals: {
+        balance: bal,
+        contributions: cumDep,
+        interest: cumReinvested + cumWithdrawn,
+        reinvested: cumReinvested,
+        withdrawn: cumWithdrawn,
+        depositEvents: depositIndex,
+      },
+      monthlyRate,
+      frequencySummary: frequencySummary(habit),
+      activeFrequencySummary: frequencySummary(activeDep),
+      goals: {
+        firstMonthKeyInterestGte: markKey,
+        transitions,
+        completedSteps: transitions.length,
+        ladderLength: ladder.length,
+      },
+    };
+  }
+
+  function goalsCompletedInPlan(params, planEnd, depositAmt) {
+    const trial = { ...params, depositAmount: depositAmt };
+    if ((trial.depositFrequency || 'weekly') === 'none') return 0;
+    return simulate(trial, planEnd).goals.completedSteps;
+  }
+
+  /** Smallest initial habit deposit that completes every ladder step before plan end */
+  function goalModeFromParams(params) {
+    return params.goalMode === 'balance' ? 'balance' : 'income';
+  }
+
+  function paramsForSimulation(params) {
+    if (goalModeFromParams(params) === 'balance') {
+      return { ...params, goalLadder: [] };
+    }
+    return params;
+  }
+
+  /** Minimum habit deposit so end balance >= target (balance goal mode) */
+  function computeDepositForTargetBalance(params, planEnd) {
+    const target = +params.targetEndBalance || 0;
+    if (target <= 0) {
+      return { feasible: false, kind: 'balance', reason: 'Enter a target balance.' };
+    }
+    const freq = params.depositFrequency || 'weekly';
+    if (freq === 'none') {
+      return { feasible: false, kind: 'balance', reason: 'Choose a deposit schedule other than “no more deposits”.' };
+    }
+    const simBase = paramsForSimulation(params);
+    const dripOn = params.balanceGoalDrip !== false;
+    const current = depositAmount(params);
+    const startBal = +params.startingBalance || 0;
+
+    function endBal(amt, drip) {
+      return simulate({ ...simBase, depositAmount: amt, balanceGoalDrip: drip !== false }, planEnd).totals.balance;
+    }
+
+    function solve(drip) {
+      if (endBal(0, drip) >= target) return 0;
+      let hi = Math.max(current, 1);
+      let guard = 0;
+      while (endBal(hi, drip) < target && guard < 28) {
+        hi *= 2;
+        guard += 1;
+      }
+      if (endBal(hi, drip) < target) return null;
+      let lo = 0;
+      let best = hi;
+      for (let i = 0; i < 50; i++) {
+        const mid = (lo + hi) / 2;
+        if (endBal(mid, drip) >= target) {
+          best = mid;
+          hi = mid;
+        } else lo = mid;
+      }
+      return Math.round(best * 100) / 100;
+    }
+
+    const amount = solve(dripOn);
+    if (amount == null) {
+      return {
+        feasible: false, kind: 'balance', target, current,
+        reason: 'This target may need a longer plan or a lower balance.',
+      };
+    }
+    const simAtCurrent = simulate({ ...simBase, depositAmount: current, balanceGoalDrip: dripOn }, planEnd);
+    const simAtAdvice = simulate({ ...simBase, depositAmount: amount, balanceGoalDrip: dripOn }, planEnd);
+    const depositsAdded = simAtAdvice.totals.contributions - startBal;
+    const fromBank = simAtAdvice.totals.balance - simAtAdvice.totals.contributions;
+    let withoutDripAmount = null;
+    if (dripOn) {
+      withoutDripAmount = solve(false);
+    }
+    return {
+      feasible: true,
+      kind: 'balance',
+      amount,
+      current,
+      target,
+      dripOn,
+      withoutDripAmount,
+      depositTotal: depositsAdded,
+      bankContribution: fromBank,
+      endAtCurrent: simAtCurrent.totals.balance,
+      posture: simAtCurrent.totals.balance >= target ? 'ahead' : current >= amount - 0.005 ? 'on-track' : 'under-funding',
+    };
+  }
+
+  function computeDepositAdvice(params, planEnd) {
+    const ladder = params.goalLadder || [];
+    const need = ladder.length;
+    if (!need) return null;
+
+    const freq = params.depositFrequency || 'weekly';
+    if (freq === 'none' || depositAmount(params) < 0) {
+      return { feasible: false, reason: 'Set a deposit frequency other than “no deposits” to solve for an amount.' };
+    }
+
+    const current = depositAmount(params);
+    const currentDone = goalsCompletedInPlan(params, planEnd, current);
+    const monthlyRate = (+params.annualRatePercent || 0) / 100 / 12;
+    const balanceForFirst =
+      ladder[0] && monthlyRate > 0 ? (+ladder[0].targetMonthlyInterest || 0) / monthlyRate : null;
+
+    function allMet(amt) {
+      return goalsCompletedInPlan(params, planEnd, amt) >= need;
+    }
+
+    let hi = Math.max(current, 1);
+    if (!allMet(hi)) {
+      let cap = hi;
+      let guard = 0;
+      while (!allMet(cap) && guard < 28) {
+        cap *= 2;
+        guard += 1;
+      }
+      if (!allMet(cap)) {
+        return {
+          feasible: false,
+          current,
+          currentDone,
+          need,
+          balanceForFirstTarget: balanceForFirst,
+          reason: 'No habit deposit amount completes every step before the plan ends (try a longer plan or lower targets).',
+        };
+      }
+      hi = cap;
+    }
+
+    let lo = 0;
+    let best = hi;
+    for (let i = 0; i < 50; i++) {
+      const mid = (lo + hi) / 2;
+      if (allMet(mid)) {
+        best = mid;
+        hi = mid;
+      } else lo = mid;
+    }
+    best = Math.round(best * 100) / 100;
+
+    const advisedSim = simulate({ ...params, depositAmount: best }, planEnd);
+    let posture = 'on-track';
+    if (currentDone >= need) posture = 'ahead';
+    else if (current > best + 0.005) posture = 'over-depositing';
+    else if (current + 0.005 < best) posture = 'under-funding';
+
+    return {
+      feasible: true,
+      kind: 'income',
+      amount: best,
+      current,
+      currentDone,
+      need,
+      posture,
+      balanceForFirstTarget: balanceForFirst,
+      freqLabel: frequencySummary(habitDepositParams(params)),
+      atAdvised: {
+        completedSteps: advisedSim.goals.completedSteps,
+        endBalance: advisedSim.totals.balance,
+        lastTransition: advisedSim.transitions[advisedSim.transitions.length - 1] || null,
+      },
+    };
+  }
+
+  function planHorizon(params) {
+    const start = parseIso(params.startDate || toIso(new Date()));
+    const planMonths = Math.max(1, Math.floor(+params.planMonths || +params.months || 1));
+    const planEnd = addDays(addMonths(start, planMonths), -1);
+    const monthsAfterGoals = Math.max(0, Math.floor(+params.monthsAfterGoals || 0));
+    return { start, planMonths, planEnd, monthsAfterGoals };
+  }
+
+  function simulatePlan(params) {
+    const { start, planMonths, planEnd, monthsAfterGoals } = planHorizon(params);
+    const simParams = paramsForSimulation(params);
+    let sim = simulate(simParams, planEnd);
+    let simEnd = planEnd;
+    let extendedAfterGoals = false;
+    const need = goalModeFromParams(params) === 'income' ? (params.goalLadder || []).length : 0;
+    if (monthsAfterGoals > 0 && need > 0 && sim.goals.completedSteps >= need) {
+      const last = sim.transitions[sim.transitions.length - 1];
+      if (last) {
+        const extEnd = addDays(addMonths(parseIso(last.date), monthsAfterGoals), -1);
+        if (extEnd > planEnd) {
+          sim = simulate(simParams, extEnd);
+          simEnd = extEnd;
+          extendedAfterGoals = true;
+        }
+      }
+    }
+    const advice = goalModeFromParams(params) === 'balance'
+      ? computeDepositForTargetBalance(params, planEnd)
+      : computeDepositAdvice(params, planEnd);
+    return {
+      ...sim,
+      planMonths,
+      planStart: start,
+      planEnd,
+      simEnd,
+      monthsAfterGoals,
+      extendedAfterGoals,
+      advice,
+    };
+  }
+
+  function fmt(n, ccy) {
+    try {
+      return new Intl.NumberFormat('en-CA', { style: 'currency', currency: ccy, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    } catch {
+      return Number(n).toFixed(2) + ' ' + ccy;
+    }
+  }
+
+  const AFTER_FREQ = [
+    ['same', 'Keep the deposit schedule from the Deposits section'],
+    ['none', 'Stop contributing'],
+    ['weekly', 'Every 7 days'],
+    ['biweekly', 'Every 14 days'],
+    ['monthly', 'Once a month'],
+    ['quarterly', 'Every quarter'],
+    ['yearly', 'Once a year'],
+  ];
+
+  function defaultGoalStep(override) {
+    return {
+      targetMonthlyInterest: 200,
+      sustainMonths: 1,
+      dripBefore: false,
+      dripAfter: true,
+      afterDepositAmount: 0,
+      afterDepositFrequency: 'none',
+      ...override,
+    };
+  }
+
+  function readGoalLadderFromDom() {
+    return Array.from(document.querySelectorAll('.goal-row')).map((row) => ({
+      targetMonthlyInterest: +row.querySelector('[data-g=target]').value || 0,
+      sustainMonths: Math.max(1, +row.querySelector('[data-g=sustain]').value || 1),
+      dripBefore: row.querySelector('[data-g=dripBefore]').checked,
+      dripAfter: row.querySelector('[data-g=dripAfter]').checked,
+      afterDepositAmount: row.querySelector('[data-g=afterAmt]').value,
+      afterDepositFrequency: row.querySelector('[data-g=afterFreq]').value,
+    })).filter((g) => g.targetMonthlyInterest > 0);
+  }
+
+  function buildGoalRow(g, index) {
+    const wrap = document.createElement('div');
+    wrap.className = 'goal-row';
+    const freqOpts = AFTER_FREQ.map(([v, l]) => '<option value="' + v + '"' + (g.afterDepositFrequency === v ? ' selected' : '') + '>' + l + '</option>').join('');
+    wrap.innerHTML =
+      '<h3>Goal step ' + (index + 1) + '</h3>' +
+      '<div class="goal-grid">' +
+      '<label><span>Month-end interest to reach ($/month)</span><span class="explain">When the bank credits this much or more at month-end, it counts toward the streak.</span><input data-g="target" type="number" min="0" step="0.01" value="' + (g.targetMonthlyInterest ?? '') + '" /></label>' +
+      '<label><span>Months in a row at target</span><span class="explain">All must meet the dollar target above; then the rules in the box below take effect.</span><input data-g="sustain" type="number" min="1" max="120" step="1" value="' + (g.sustainMonths ?? 1) + '" /></label>' +
+      '</div>' +
+      '<fieldset class="goal-after">' +
+      '<legend>After this goal is met</legend>' +
+      '<p class="explain">These replace the main Deposits settings for every later month (until another goal step applies).</p>' +
+      '<div class="goal-grid">' +
+      '<label><span>How much to contribute each time</span><span class="explain">Use 0 with “Stop contributing” to add no more money.</span><input data-g="afterAmt" type="number" min="0" step="0.01" value="' + (g.afterDepositAmount ?? '') + '" placeholder="e.g. 0" /></label>' +
+      '<label><span>How often to contribute</span><span class="explain">“Keep the deposit schedule…” means same amount and timing as the Deposits section.</span><select data-g="afterFreq">' + freqOpts + '</select></label>' +
+      '</div></fieldset>' +
+      '<label class="check"><input data-g="dripBefore" type="checkbox"' + (g.dripBefore ? ' checked' : '') + ' /> Reinvest interest while working toward this</label>' +
+      '<p class="explain">If unchecked, interest is paid out each month and does not increase the balance.</p>' +
+      '<label class="check"><input data-g="dripAfter" type="checkbox"' + (g.dripAfter !== false ? ' checked' : '') + ' /> Reinvest all interest after target is met</label>' +
+      '<p class="explain">If checked, month-end interest stays in the account after this step (compound growth).</p>' +
+      '<button type="button" data-g="remove">Remove</button>';
+    wrap.querySelector('[data-g=remove]').addEventListener('click', () => { wrap.remove(); scheduleCalculate(); });
+    const onGoalInput = () => scheduleCalculate();
+    wrap.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', onGoalInput));
+    wrap.querySelectorAll('input[type=checkbox]').forEach((el) => el.addEventListener('change', onGoalInput));
+    return wrap;
+  }
+
+  function renderGoalLadder(goals) {
+    const el = document.getElementById('goalLadder');
+    el.innerHTML = '';
+    const list = goals && goals.length ? goals : [defaultGoalStep()];
+    list.forEach((g, i) => el.appendChild(buildGoalRow(g, i)));
+  }
+
+  function readGoalMode() {
+    const el = document.querySelector('[name=goalMode]:checked');
+    return el && el.value === 'balance' ? 'balance' : 'income';
+  }
+
+  function syncGoalModeUI() {
+    const mode = readGoalMode();
+    const income = document.getElementById('incomeGoalPanel');
+    const bal = document.getElementById('balanceGoalPanel');
+    const ext = document.getElementById('monthsAfterGoalsWrap');
+    if (income) income.hidden = mode === 'balance';
+    if (bal) bal.hidden = mode !== 'balance';
+    if (ext) ext.hidden = mode === 'balance';
+  }
+
+  function readParams() {
+    const habit = Object.fromEntries(new FormData(document.getElementById('form')).entries());
+    const goalMode = readGoalMode();
+    const balanceGoalDrip = document.querySelector('[name=balanceGoalDrip]')?.checked !== false;
+    return {
+      ...habit,
+      goalMode,
+      balanceGoalDrip,
+      goalLadder: goalMode === 'income' ? readGoalLadderFromDom() : [],
+    };
+  }
+
+  function fillParams(p) {
+    const form = document.getElementById('form');
+    for (const [k, v] of Object.entries(p)) {
+      const el = form.elements.namedItem(k);
+      if (el && v != null) el.value = v;
+    }
+    if (!p.startDate) document.querySelector('[name=startDate]').value = toIso(new Date());
+    if (!p.planMonths && p.months) document.querySelector('[name=planMonths]').value = p.months;
+    if (p.weeklyDeposit != null && p.depositAmount == null) document.querySelector('[name=depositAmount]').value = p.weeklyDeposit;
+    if (!p.depositFrequency) document.querySelector('[name=depositFrequency]').value = 'weekly';
+    if (p.monthsAfterGoals == null || p.monthsAfterGoals === '') {
+      const ma = document.querySelector('[name=monthsAfterGoals]');
+      if (ma && !ma.value) ma.value = 24;
+    }
+    let ladder = p.goalLadder;
+    if (!ladder && +p.targetMonthlyInterest > 0) {
+      ladder = [defaultGoalStep({ targetMonthlyInterest: +p.targetMonthlyInterest })];
+    }
+    renderGoalLadder(ladder || []);
+    syncFrequencyFields();
+    if (p.goalMode === 'balance') {
+      const r = document.querySelector('[name=goalMode][value=balance]');
+      if (r) r.checked = true;
+    }
+    if (p.targetEndBalance != null) {
+      const t = document.querySelector('[name=targetEndBalance]');
+      if (t) t.value = p.targetEndBalance;
+    }
+    if (p.balanceGoalDrip === false) {
+      const d = document.querySelector('[name=balanceGoalDrip]');
+      if (d) d.checked = false;
+    }
+    syncGoalModeUI();
+  }
+
+  function syncFrequencyFields() {
+    const f = document.getElementById('depositFrequency').value;
+    document.getElementById('wrapIntervalDays').classList.toggle('visible', f === 'custom');
+    document.getElementById('wrapMonthlyDom').classList.toggle('visible', f === 'monthly' || f === 'quarterly' || f === 'yearly');
+  }
+
+  let charts = { balance: null, interestMonthly: null, compare: null, interest: null };
+  let currentResult = null;
+  let currentRoll = 'deposits';
+  let currentId = null;
+  let saveTimer = null;
+  let idbDb = null;
+  let calcTimer = null;
+  let viewPeriodPinned = false;
+
+  function scheduleCalculate() {
+    clearTimeout(calcTimer);
+    calcTimer = setTimeout(() => calculate(), 400);
+  }
+
+  function getViewMonths(res) {
+    const all = res.monthly || [];
+    const el = document.getElementById('viewPeriod');
+    const v = el ? el.value : '12';
+    if (v === 'aftergoals') {
+      const last = res.transitions && res.transitions[res.transitions.length - 1];
+      if (!last) return all.slice(0, Math.min(12, all.length));
+      const key = last.date.slice(0, 7);
+      const i = all.findIndex((m) => m.key >= key);
+      return i >= 0 ? all.slice(i) : all;
+    }
+    if (v === 'all') return all;
+    const n = Math.max(1, parseInt(v, 10) || 12);
+    return all.slice(0, Math.min(n, all.length));
+  }
+
+  function syncViewPeriodForExtension(res, params) {
+    const el = document.getElementById('viewPeriod');
+    if (!el) return;
+    const optAll = el.querySelector('option[value="all"]');
+    if (optAll && res.monthly && res.monthly.length) {
+      optAll.textContent = 'Full projection (' + res.monthly.length + ' mo)';
+    }
+    if (viewPeriodPinned) return;
+    const ma = Math.max(0, +params.monthsAfterGoals || 0);
+    if (goalModeFromParams(params) === 'income' && ma > 0 && res.extendedAfterGoals) {
+      el.value = 'all';
+    }
+  }
+
+  function renderViewRangeHint(res, params) {
+    const hint = document.getElementById('viewRangeHint');
+    if (!hint) return;
+    const shown = getViewMonths(res).length;
+    const total = (res.monthly && res.monthly.length) || 0;
+    if (res.extendedAfterGoals && shown < total) {
+      hint.style.display = 'block';
+      hint.innerHTML =
+        'Charts show ' + shown + ' of ' + total + ' months (includes ' + (+params.monthsAfterGoals || 0) + ' after goals). ' +
+        '<button type="button" id="btnViewFull" style="font-size:11px;padding:2px 6px;margin-left:4px">Show full projection</button>';
+      const btn = document.getElementById('btnViewFull');
+      if (btn) {
+        btn.onclick = () => {
+          const sel = document.getElementById('viewPeriod');
+          if (sel) sel.value = 'all';
+          viewPeriodPinned = true;
+          refreshResultsView();
+        };
+      }
+    } else {
+      hint.style.display = 'none';
+      hint.innerHTML = '';
+    }
+  }
+
+  function monthChartLabel(m) {
+    const d = parseIso(m.key + '-01');
+    return d.toLocaleDateString(undefined, { month: 'short', year: '2-digit' });
+  }
+
+  function readMetricToggles() {
+    return {
+      balance: document.getElementById('mBalance') ? document.getElementById('mBalance').checked : true,
+      growth: document.getElementById('mGrowth') ? document.getElementById('mGrowth').checked : true,
+      interest: document.getElementById('mInterest') ? document.getElementById('mInterest').checked : true,
+      deposits: document.getElementById('mDeposits') ? document.getElementById('mDeposits').checked : false,
+      goal: document.getElementById('mGoal') ? document.getElementById('mGoal').checked : false,
+      goalMarks: document.getElementById('mGoalMarks') ? document.getElementById('mGoalMarks').checked : true,
+    };
+  }
+
+  function depositAmountLabel(params, amount) {
+    const habit = habitDepositParams(params);
+    const trial = { ...habit, depositAmount: amount };
+    return describeDepositSchedule(trial, params.currency);
+  }
+
+  function refreshResultsView() {
+    if (!currentResult) return;
+    const params = readParams();
+    const ccy = (params.currency || 'CAD').toUpperCase();
+    syncViewPeriodForExtension(currentResult, params);
+    renderVerdict(currentResult, params, ccy);
+    renderStats(currentResult, params, ccy);
+    renderViewRangeHint(currentResult, params);
+    renderCharts(currentResult, params);
+    renderTable(currentResult, ccy);
+    renderPlayByPlay(params, currentResult);
+    requestAnimationFrame(() => {
+      Object.values(charts).forEach((ch) => { if (ch) ch.resize(); });
+    });
+  }
+
+  function fmtShortDate(iso) {
+    const d = parseIso(iso);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function tlMoney(amount, ccy) {
+    return '<span class="tl-token tl-money">' + escapeHtml(fmt(amount, ccy)) + '</span>';
+  }
+
+  function tlBadge(kind, label) {
+    return '<span class="tl-badge tl-badge-' + kind + '">' + escapeHtml(label) + '</span>';
+  }
+
+  function buildPlayByPlayTable(sim, params) {
+    const ccy = (params.currency || 'CAD').toUpperCase();
+    const ladder = params.goalLadder || [];
+    const depsByMonth = {};
+    sim.deposits.forEach((d) => {
+      const k = d.date.slice(0, 7);
+      if (!depsByMonth[k]) depsByMonth[k] = [];
+      depsByMonth[k].push(d);
+    });
+    const streak = {};
+    ladder.forEach((_, i) => { streak[i] = 0; });
+
+    const viewKeys = new Set(getViewMonths(sim).map((m) => m.key));
+    let body = '';
+    for (const m of sim.monthly) {
+      if (viewKeys.size && !viewKeys.has(m.key)) continue;
+
+      body += '<tr class="month-band"><td colspan="3">' + escapeHtml(m.label) + '</td></tr>';
+
+      const deps = depsByMonth[m.key] || [];
+      deps.forEach((d) => {
+        body +=
+          '<tr class="deposit">' +
+          '<td class="tl-col-when">' + tlBadge('deposit', 'Deposit') +
+          '<span class="tl-date">' + escapeHtml(fmtShortDate(d.date)) + '</span></td>' +
+          '<td class="tl-col-narr"><span class="tl-kw tl-kw-deposit">You added</span> ' + tlMoney(d.deposit, ccy) + '.</td>' +
+          '<td class="tl-col-bal">' + tlMoney(d.endingBalance, ccy) + '</td></tr>';
+      });
+
+      let goalLine = '';
+      const phase = typeof m.phase === 'number' && m.phase >= 0 && m.phase < ladder.length ? m.phase : 0;
+      const g = ladder[phase];
+      if (g && +g.targetMonthlyInterest > 0) {
+        const need = Math.max(1, +g.sustainMonths || 1);
+        const met = m.interest >= +g.targetMonthlyInterest;
+        if (met) streak[phase] = (streak[phase] || 0) + 1;
+        else streak[phase] = 0;
+        const cls = met ? 'tl-goal-met' : 'tl-goal-miss';
+        const icon = met ? '✓' : '○';
+        goalLine =
+          '<div class="tl-goal-line ' + cls + '">' + icon + ' Income target ' + tlMoney(+g.targetMonthlyInterest, ccy) + '/mo ' +
+          '<span class="tl-streak">' + streak[phase] + '/' + need + '</span> months on target</div>';
+      }
+
+      const reinvest = m.reinvested > 0;
+      const intPart = reinvest
+        ? '<span class="tl-kw tl-kw-interest">Month-end interest</span> ' + tlMoney(m.interest, ccy) + ' <span class="tl-token tl-tag-reinvest">reinvested</span>'
+        : '<span class="tl-kw tl-kw-interest">Month-end interest</span> ' + tlMoney(m.interest, ccy) + ' <span class="tl-token tl-tag-payout">to you</span>';
+
+      body +=
+        '<tr class="month-end">' +
+        '<td class="tl-col-when">' + tlBadge('month', 'Month-end') + '</td>' +
+        '<td class="tl-col-narr">' + intPart + goalLine + '</td>' +
+        '<td class="tl-col-bal">' + tlMoney(m.endingBalance, ccy) + '</td></tr>';
+
+      const tr = sim.transitions.find((t) => t.date.startsWith(m.key));
+      if (tr) {
+        if (streak[tr.step - 1] !== undefined) streak[tr.step - 1] = 0;
+        const dripCls = tr.drip ? 'tl-drip-on' : 'tl-drip-off';
+        const dripLabel = tr.drip ? 'On' : 'Off';
+        body +=
+          '<tr class="goal-hit">' +
+          '<td class="tl-col-when">' + tlBadge('goal', 'Milestone') +
+          '<span class="tl-date">' + escapeHtml(fmtShortDate(tr.date)) + '</span></td>' +
+          '<td class="tl-col-narr">' +
+          '<div class="tl-milestone-title">Goal step ' + tr.step + ' locked in</div>' +
+          '<div class="tl-milestone-detail">Deposits → ' + escapeHtml(tr.afterSummary) + '. ' +
+          'Reinvest: <span class="' + dripCls + '">' + dripLabel + '</span>.</div></td>' +
+          '<td class="tl-col-bal">' + tlMoney(m.endingBalance, ccy) + '</td></tr>';
+      }
+    }
+
+    if (!body) {
+      body = '<tr><td colspan="3">No events in this plan window.</td></tr>';
+    }
+    return (
+      '<table class="playbook"><thead><tr><th>When</th><th>What happens</th><th>Balance</th></tr></thead><tbody>' +
+      body + '</tbody></table>'
+    );
+  }
+
+  function renderPlayByPlay(params, simOpt) {
+    if (!params) params = readParams();
+    const sim = simOpt || simulatePlan(params);
+    const ccy = (params.currency || 'CAD').toUpperCase();
+    const html = buildPlayByPlayTable(sim, params);
+    const el = document.getElementById('playByPlayFull');
+    if (el) el.innerHTML = html;
+    const leg = document.getElementById('playbookLegend');
+    const moneySample = leg && leg.querySelector('.tl-money');
+    if (moneySample) moneySample.textContent = fmt(0, ccy);
+  }
+
+  function updateDepositHint() {
+    const el = document.getElementById('depositFreqHint');
+    if (!el) return;
+    const f = document.getElementById('depositFrequency').value;
+    const days = document.querySelector('[name=depositIntervalDays]').value;
+    const hints = {
+      weekly: 'Every 7 days from your start date.',
+      biweekly: 'Every 14 days from your start date.',
+      monthly: 'Once per calendar month.',
+      quarterly: 'Every 3 months.',
+      yearly: 'Once per year.',
+      custom: 'Every ' + days + ' days.',
+      none: 'No new deposits — balance grows from interest only.',
+    };
+    el.textContent = hints[f] || '';
+  }
+
+  const TABLE_COLS = {
+    daily: ['Date', 'Start', 'Deposit', 'Interest', 'End'],
+    deposits: ['#', 'Date', 'Deposit', 'Start', 'End bal.'],
+    monthly: ['Month', '# dep.', 'Start', 'Deposits', 'Interest', 'Reinvest', 'End'],
+    yearly: ['Year', '# deposits', 'Deposits', 'Interest', 'End'],
+  };
+
+  function destroyChart(c) { if (c) c.destroy(); }
+
+  function chartColors() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return {
+      text: dark ? '#e6edf3' : '#1f2328', muted: dark ? '#8b949e' : '#656d76',
+      grid: dark ? '#30363d' : '#d0d7de',
+      a: '#0969da', b: '#8250df', c: '#1a7f37', d: '#bf8700', ref: '#cf222e', goal: '#1a7f37',
+    };
+  }
+
+  function moneyTooltip(ccy) {
+    return (ctx) => {
+      const v = ctx.parsed && (ctx.parsed.y ?? ctx.raw);
+      if (v == null) return '';
+      return ctx.dataset.label + ': ' + fmt(v, ccy);
+    };
+  }
+
+  function balanceCompositionTooltip(ccy, months) {
+    return (ctx) => {
+      const i = ctx.dataIndex;
+      const m = months[i];
+      const v = ctx.parsed && (ctx.parsed.y ?? ctx.raw);
+      if (v == null) return '';
+      let line = ctx.dataset.label + ': ' + fmt(v, ccy);
+      if (ctx.dataset.label.indexOf('Growth') >= 0 && m && m.interest > 0 && m.reinvested <= 0) {
+        line += ' (you take ' + fmt(m.interest, ccy) + ' this month)';
+      }
+      return line;
+    };
+  }
+
+  function goalAnnotations(res, labelKeys, c, showMarks) {
+    const ann = {};
+    if (showMarks && res.transitions) {
+      res.transitions.forEach((tr, i) => {
+        const key = tr.date.slice(0, 7);
+        const idx = labelKeys.indexOf(key);
+        const x = idx >= 0 ? idx : labelKeys.findIndex((lb) => lb >= key);
+        if (x < 0) return;
+        ann['goal' + i] = {
+          type: 'line', xMin: x, xMax: x, borderColor: c.goal, borderWidth: 2, borderDash: [4, 3],
+          label: { display: true, content: 'Goal ' + tr.step, color: c.text, backgroundColor: 'rgba(0,0,0,0.55)', font: { size: 10 } },
+        };
+      });
+    }
+    const need = res.goals && res.goals.ladderLength;
+    const last = res.transitions && res.transitions[res.transitions.length - 1];
+    if (last && need && res.goals.completedSteps >= need) {
+      const key = last.date.slice(0, 7);
+      let idx = labelKeys.indexOf(key);
+      if (idx < 0) idx = labelKeys.findIndex((lb) => lb >= key);
+      if (idx >= 0 && idx < labelKeys.length - 1) {
+        ann.postGoal = {
+          type: 'box', xMin: idx + 0.5, xMax: labelKeys.length - 0.5,
+          backgroundColor: 'rgba(26,127,55,0.07)', borderColor: 'rgba(26,127,55,0.2)', borderWidth: 1,
+          label: { display: true, content: 'After goals', color: c.goal, position: { x: 'start', y: 'start' }, font: { size: 10 } },
+        };
+      }
+    }
+    return ann;
+  }
+
+  function renderCharts(res, params) {
+    const c = chartColors();
+    const ccy = (params.currency || 'CAD').toUpperCase();
+    const months = getViewMonths(res);
+    if (!months.length) return;
+    const labels = months.map(monthChartLabel);
+    const fullKeys = months.map((m) => m.key);
+    const startBal = +params.startingBalance || 0;
+    const startIdx = Math.max(0, res.monthly.indexOf(months[0]));
+    const prior = startIdx > 0 ? res.monthly.slice(0, startIdx) : [];
+    let cumDep = prior.reduce((s, m) => s + m.deposits, 0);
+    let cumReinv = prior.reduce((s, m) => s + m.reinvested, 0);
+    const yourMoneyLine = months.map((m) => startBal + (cumDep += m.deposits, cumDep));
+    const growthLine = months.map((m) => (cumReinv += m.reinvested, cumReinv));
+    const metrics = readMetricToggles();
+    const ladder = params.goalLadder || [];
+    const goalLine = ladder[0] ? +ladder[0].targetMonthlyInterest || 0 : 0;
+
+    const basePlugins = {
+      legend: { labels: { color: c.text, boxWidth: 12, font: { size: 11 } } },
+      tooltip: { mode: 'index', intersect: false, callbacks: { label: moneyTooltip(ccy) } },
+    };
+    const balancePlugins = {
+      legend: basePlugins.legend,
+      tooltip: {
+        mode: 'index', intersect: false,
+        callbacks: {
+          label: balanceCompositionTooltip(ccy, months),
+          afterBody: (items) => {
+            if (!items.length) return '';
+            const i = items[0].dataIndex;
+            const m = months[i];
+            if (!m) return '';
+            const parts = [];
+            if (m.interest > 0 && m.withdrawn > 0) {
+              parts.push('Paid out this month: ' + fmt(m.withdrawn, ccy));
+            }
+            parts.push('Account total: ' + fmt(m.endingBalance, ccy));
+            return parts;
+          },
+        },
+      },
+    };
+
+    const xScale = { ticks: { color: c.text, maxTicksLimit: 18, autoSkip: true }, grid: { color: c.grid } };
+    const yMoney = { ticks: { color: c.text }, grid: { color: c.grid }, stacked: true };
+    const yFlow = { ticks: { color: c.text }, grid: { color: c.grid }, beginAtZero: true };
+
+    const annotations = goalAnnotations(res, fullKeys, c, metrics.goalMarks);
+
+    const balanceSets = [];
+    if (metrics.growth) {
+      balanceSets.push({
+        type: 'line', label: 'Opening + deposits', data: yourMoneyLine, stack: 'bal',
+        borderColor: c.a, backgroundColor: 'rgba(9,105,218,0.35)', fill: true, pointRadius: 0, tension: 0.12,
+      });
+      balanceSets.push({
+        type: 'line', label: 'Interest left in account', data: growthLine, stack: 'bal',
+        borderColor: c.c, backgroundColor: 'rgba(26,127,55,0.4)', fill: true, pointRadius: 0, tension: 0.12,
+      });
+    }
+    if (metrics.balance && !metrics.growth) {
+      balanceSets.push({
+        type: 'line', label: 'Account total', data: months.map((m) => m.endingBalance),
+        borderColor: c.text, borderWidth: 2, pointRadius: 0, tension: 0.12,
+      });
+    }
+
+    destroyChart(charts.balance);
+    const balCtx = document.getElementById('cBalance');
+    if (balCtx && balanceSets.length) {
+      charts.balance = new Chart(balCtx, {
+        data: { labels, datasets: balanceSets },
+        options: {
+          responsive: true,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { ...balancePlugins, annotation: { annotations } },
+          scales: { x: xScale, y: { ...yMoney, stacked: metrics.growth } },
+        },
+      });
+    } else if (balCtx) destroyChart(charts.balance);
+
+    const flowSets = [];
+    if (metrics.interest) {
+      flowSets.push({
+        type: 'bar', label: 'Bank interest this month', data: months.map((m) => m.interest),
+        backgroundColor: 'rgba(26,127,55,0.6)',
+      });
+    }
+    if (metrics.deposits) {
+      flowSets.push({
+        type: 'bar', label: 'Your deposits this month', data: months.map((m) => m.deposits),
+        backgroundColor: 'rgba(9,105,218,0.5)',
+      });
+    }
+    if (metrics.goal && goalLine > 0) {
+      flowSets.push({
+        type: 'line', label: 'Income goal (per month)', data: labels.map(() => goalLine),
+        borderColor: c.ref, borderDash: [6, 4], borderWidth: 2, pointRadius: 0,
+      });
+    }
+    destroyChart(charts.interestMonthly);
+    const flowCtx = document.getElementById('cInterestMonthly');
+    if (flowCtx && flowSets.length) {
+      charts.interestMonthly = new Chart(flowCtx, {
+        data: { labels, datasets: flowSets },
+        options: {
+          responsive: true,
+          plugins: basePlugins,
+          scales: {
+            x: xScale,
+            y: metrics.deposits && metrics.interest ? { ...yFlow, stacked: false } : yFlow,
+          },
+        },
+      });
+    } else if (flowCtx) destroyChart(charts.interestMonthly);
+
+    destroyChart(charts.compare);
+    const cmpCtx = document.getElementById('cCompare');
+    if (cmpCtx) {
+      charts.compare = new Chart(cmpCtx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'You added', data: months.map((m) => m.deposits), backgroundColor: 'rgba(9,105,218,0.55)' },
+            { label: 'Bank interest', data: months.map((m) => m.interest), backgroundColor: 'rgba(26,127,55,0.55)' },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: basePlugins,
+          scales: {
+            x: { ticks: { color: c.text, maxTicksLimit: 18 }, grid: { color: c.grid } },
+            y: { ticks: { color: c.text }, grid: { color: c.grid } },
+          },
+        },
+      });
+    }
+
+    destroyChart(charts.interest);
+    const intCtx = document.getElementById('cInterest');
+    if (intCtx) {
+      charts.interest = new Chart(intCtx, {
+        data: {
+          labels,
+          datasets: [
+            { type: 'bar', label: 'Stayed in account', data: months.map((m) => m.reinvested), backgroundColor: 'rgba(26,127,55,0.55)', stack: 'i' },
+            { type: 'bar', label: 'Paid to you', data: months.map((m) => m.withdrawn), backgroundColor: 'rgba(191,135,0,0.45)', stack: 'i' },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: basePlugins,
+          scales: {
+            x: { ...xScale, stacked: true },
+            y: { ...yFlow, stacked: true },
+          },
+        },
+      });
+    }
+  }
+
+  function renderTable(res, ccy) {
+    const thead = document.querySelector('#tbl thead');
+    const tb = document.querySelector('#tbl tbody');
+    const cols = TABLE_COLS[currentRoll];
+    thead.innerHTML = '<tr>' + cols.map((h) => '<th>' + h + '</th>').join('') + '</tr>';
+    tb.innerHTML = '';
+    const markKey = res.goals.firstMonthKeyInterestGte;
+
+    function row(cells, mark) {
+      const tr = document.createElement('tr');
+      if (mark) tr.className = 'mark';
+      tr.innerHTML = cells.map((x) => '<td>' + x + '</td>').join('');
+      tb.appendChild(tr);
+    }
+
+    if (currentRoll === 'daily') {
+      for (const d of res.daily) {
+        if (!d.deposit && !d.interest) continue;
+        row([
+          d.date,
+          fmt(d.startingBalance, ccy),
+          d.deposit ? fmt(d.deposit, ccy) : '—',
+          d.interest ? fmt(d.interest, ccy) : '—',
+          fmt(d.endingBalance, ccy),
+        ], false);
+      }
+    } else if (currentRoll === 'deposits') {
+      for (const w of res.deposits) {
+        row([
+          w.n,
+          w.date,
+          fmt(w.deposit, ccy),
+          fmt(w.startingBalance, ccy),
+          fmt(w.endingBalance, ccy),
+        ], false);
+      }
+    } else if (currentRoll === 'monthly') {
+      for (const m of getViewMonths(res)) {
+        row([
+          m.label,
+          String(m.depositCount),
+          fmt(m.startBalance, ccy),
+          fmt(m.deposits, ccy),
+          fmt(m.interest, ccy),
+          fmt(m.reinvested, ccy),
+          fmt(m.endingBalance, ccy),
+        ], m.key === markKey);
+      }
+    } else {
+      for (const y of res.yearly) {
+        row([
+          y.year,
+          String(y.depositCount),
+          fmt(y.deposits, ccy),
+          fmt(y.interest, ccy),
+          fmt(y.endingBalance, ccy),
+        ], false);
+      }
+    }
+  }
+
+  function renderVerdict(res, params, ccy) {
+    const g = res.goals;
+    const adv = res.advice;
+    const el = document.getElementById('verdict');
+    const titleEl = document.getElementById('verdictTitle');
+    const subEl = document.getElementById('verdictSub');
+    const windowM = getViewMonths(res);
+    const interestSum = windowM.reduce((s, m) => s + m.interest, 0);
+    const depositSum = windowM.reduce((s, m) => s + m.deposits, 0);
+    const endBal = windowM.length ? windowM[windowM.length - 1].endingBalance : res.totals.balance;
+    const avgInt = windowM.length ? interestSum / windowM.length : 0;
+    const balanceMode = goalModeFromParams(params) === 'balance';
+
+    let tone = 'mid';
+    let title = 'Here is how this period looks.';
+    let sub = '';
+
+    if (balanceMode && adv) {
+      if (!adv.feasible) {
+        tone = 'bad';
+        title = adv.reason || 'Cannot reach that balance with these settings.';
+      } else if (res.totals.balance >= adv.target) {
+        tone = 'ok';
+        title = 'Your deposits should reach ' + fmt(adv.target, ccy) + ' by the end of the plan.';
+      } else if (adv.current + 0.01 < adv.amount) {
+        tone = 'bad';
+        title = 'Deposit more to reach ' + fmt(adv.target, ccy) + ' by plan end.';
+      } else {
+        tone = 'ok';
+        title = 'You are on track for ' + fmt(adv.target, ccy) + ' at plan end.';
+      }
+      sub = 'Suggested: ' + depositAmountLabel(params, adv.amount) + '. ';
+      if (adv.dripOn && adv.withoutDripAmount != null && adv.withoutDripAmount > adv.amount + 0.01) {
+        sub += 'If you took interest out instead, you would need about ' + depositAmountLabel(params, adv.withoutDripAmount) + '. ';
+      }
+      sub += 'At that suggestion, the bank would add about ' + fmt(adv.bankContribution, ccy) + ' through interest; you would deposit about ' + fmt(adv.depositTotal, ccy) + ' on top of opening cash.';
+    } else {
+      if (adv && !adv.feasible) {
+        tone = 'bad';
+        title = 'This plan may not hit every income step in time.';
+      } else if (adv && adv.feasible && adv.currentDone >= adv.need) {
+        tone = 'ok';
+        title = 'You are on track for your income goals.';
+      } else if (adv && adv.feasible && adv.current + 0.01 < adv.amount) {
+        tone = 'bad';
+        title = 'You may need to save more each time you deposit.';
+      } else if (adv && adv.feasible) {
+        tone = 'ok';
+        title = 'Your deposits are enough for your income goals.';
+      }
+      const goalBit = g.ladderLength
+        ? ' Goals finished: ' + g.completedSteps + ' of ' + g.ladderLength + '.'
+        : '';
+      const suggest = adv && adv.feasible && adv.current + 0.01 < adv.amount
+        ? ' Try about ' + depositAmountLabel(params, adv.amount) + ' each time.'
+        : '';
+      const extendBit = res.extendedAfterGoals
+        ? ' Projection continues ' + (+params.monthsAfterGoals || 0) + ' months after goals.'
+        : '';
+      sub =
+        'In this time range: you added ' + fmt(depositSum, ccy) +
+        ', the bank paid ' + fmt(interestSum, ccy) + ' interest (~' + fmt(avgInt, ccy) + ' per month), balance ends at ' + fmt(endBal, ccy) + '.' +
+        goalBit + suggest + extendBit;
+    }
+
+    el.dataset.tone = tone;
+    titleEl.textContent = title;
+    subEl.textContent = sub;
+  }
+
+  function diffCell(delta, ccy, betterWhenHigher) {
+    if (Math.abs(delta) < 0.005) {
+      return '<td class="diff-neutral">—</td>';
+    }
+    const sign = delta > 0 ? '+' : '';
+    const better = betterWhenHigher ? delta > 0 : delta < 0;
+    const cls = better ? 'diff-better' : 'diff-worse';
+    return '<td class="' + cls + '">' + sign + fmt(delta, ccy) + '</td>';
+  }
+
+  function renderDepositAdviceDiff(params, res, ccy) {
+    const el = document.getElementById('depositAdviceDiff');
+    const btn = document.getElementById('btnApplyAdvised');
+    if (!el) return;
+    const adv = res.advice;
+    if (!adv || !adv.feasible) {
+      el.hidden = true;
+      el.innerHTML = '';
+      if (btn) btn.disabled = true;
+      return;
+    }
+    const curAmt = depositAmount(params);
+    const sugAmt = adv.amount;
+    if (Math.abs(curAmt - sugAmt) < 0.01) {
+      el.hidden = false;
+      el.innerHTML =
+        '<h4>Suggested deposit</h4>' +
+        '<p class="explain">Your deposit matches the suggestion (' + escapeHtml(depositAmountLabel(params, curAmt)) + '). Nothing to apply.</p>';
+      if (btn) btn.disabled = true;
+      return;
+    }
+    if (btn) btn.disabled = false;
+    const advisedRes = simulatePlan({ ...params, depositAmount: sugAmt });
+    const curEnd = res.totals.balance;
+    const sugEnd = advisedRes.totals.balance;
+    const startBal = +params.startingBalance || 0;
+    const curDepTotal = res.totals.contributions - startBal;
+    const sugDepTotal = advisedRes.totals.contributions - startBal;
+    const curInt = res.totals.interest;
+    const sugInt = advisedRes.totals.interest;
+    const perDepositDelta = sugAmt - curAmt;
+
+    let goalRow = '';
+    if (adv.kind === 'balance') {
+      const curHit = curEnd >= adv.target;
+      const sugHit = sugEnd >= adv.target;
+      let change = '<td class="diff-neutral">—</td>';
+      if (!curHit && sugHit) change = '<td class="diff-better">Would reach</td>';
+      else if (curHit && !sugHit) change = '<td class="diff-worse">Would miss</td>';
+      goalRow =
+        '<tr><td>Reaches ' + fmt(adv.target, ccy) + '</td><td>' + (curHit ? 'Yes' : 'No') + '</td><td>' + (sugHit ? 'Yes' : 'No') + '</td>' +
+        change + '</tr>';
+    } else {
+      const stepD = advisedRes.goals.completedSteps - res.goals.completedSteps;
+      const stepCell = stepD === 0
+        ? '<td class="diff-neutral">—</td>'
+        : '<td class="' + (stepD > 0 ? 'diff-better' : 'diff-worse') + '">' + (stepD > 0 ? '+' : '') + stepD + ' step' + (Math.abs(stepD) === 1 ? '' : 's') + '</td>';
+      goalRow =
+        '<tr><td>Income goals completed</td><td>' + res.goals.completedSteps + ' / ' + res.goals.ladderLength +
+        '</td><td>' + advisedRes.goals.completedSteps + ' / ' + advisedRes.goals.ladderLength + '</td>' + stepCell + '</tr>';
+    }
+
+    el.hidden = false;
+    el.innerHTML =
+      '<h4>If you switched to the suggested deposit (preview)</h4>' +
+      '<table><thead><tr><th></th><th>Now</th><th>Suggested</th><th>Change</th></tr></thead><tbody>' +
+      '<tr><td>Each deposit</td><td>' + escapeHtml(depositAmountLabel(params, curAmt)) + '</td><td>' +
+      escapeHtml(depositAmountLabel(params, sugAmt)) + '</td>' +
+      diffCell(perDepositDelta, ccy, false) + '</tr>' +
+      '<tr><td>Total you deposit (plan)</td><td>' + fmt(curDepTotal, ccy) + '</td><td>' + fmt(sugDepTotal, ccy) + '</td>' +
+      diffCell(sugDepTotal - curDepTotal, ccy, false) + '</tr>' +
+      '<tr><td>Bank interest (plan)</td><td>' + fmt(curInt, ccy) + '</td><td>' + fmt(sugInt, ccy) + '</td>' +
+      diffCell(sugInt - curInt, ccy, true) + '</tr>' +
+      '<tr><td>End balance</td><td>' + fmt(curEnd, ccy) + '</td><td>' + fmt(sugEnd, ccy) + '</td>' +
+      diffCell(sugEnd - curEnd, ccy, true) + '</tr>' +
+      goalRow +
+      '</tbody></table>' +
+      '<p class="explain">Updates live as you edit. Green = better for your goal; red = worse. Button copies only the deposit amount.</p>';
+  }
+
+  function renderStats(res, params, ccy) {
+    const adv = res.advice;
+    const windowM = getViewMonths(res);
+    const last = windowM[windowM.length - 1];
+    const interestSum = windowM.reduce((s, m) => s + m.interest, 0);
+    const depositSum = windowM.reduce((s, m) => s + m.deposits, 0);
+    let items;
+    if (goalModeFromParams(params) === 'balance' && adv && adv.kind === 'balance') {
+      items = [
+        ['Target at plan end', adv.feasible ? fmt(adv.target, ccy) : '—'],
+        ['Projected end balance', fmt(res.totals.balance, ccy)],
+        ['Each deposit now', depositAmountLabel(params, depositAmount(params))],
+        ['Suggested each deposit', adv.feasible ? depositAmountLabel(params, adv.amount) : '—'],
+        ['From bank (at suggestion)', adv.feasible ? fmt(adv.bankContribution, ccy) : '—'],
+        ['You deposit (at suggestion)', adv.feasible ? fmt(adv.depositTotal, ccy) : '—'],
+      ];
+    } else {
+      items = [
+        ['Interest (this range)', fmt(interestSum, ccy)],
+        ['You added (this range)', fmt(depositSum, ccy)],
+        ['Balance (end of range)', last ? fmt(last.endingBalance, ccy) : '—'],
+        ['Typical month-end interest', windowM.length ? fmt(interestSum / windowM.length, ccy) : '—'],
+        ['Each deposit now', depositAmountLabel(params, depositAmount(params))],
+        ['Suggested each deposit', adv && adv.feasible ? depositAmountLabel(params, adv.amount) : '—'],
+      ];
+    }
+    document.getElementById('stats').innerHTML = items.map(([k, v]) =>
+      '<div class="stat"><dt>' + k + '</dt><dd>' + v + '</dd></div>'
+    ).join('');
+  }
+
+  function calculate() {
+    const params = readParams();
+    if (!params.startDate) params.startDate = toIso(new Date());
+    syncFrequencyFields();
+    currentResult = simulatePlan(params);
+    const ccy = (params.currency || 'CAD').toUpperCase();
+    syncViewPeriodForExtension(currentResult, params);
+    renderVerdict(currentResult, params, ccy);
+    renderStats(currentResult, params, ccy);
+    renderDepositAdviceDiff(params, currentResult, ccy);
+    renderViewRangeHint(currentResult, params);
+    renderCharts(currentResult, params);
+    renderTable(currentResult, ccy);
+    renderPlayByPlay(params, currentResult);
+    scheduleAutosave(params);
+    requestAnimationFrame(() => {
+      Object.values(charts).forEach((c) => { if (c) c.resize(); });
+    });
+  }
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(META)) db.createObjectStore(META, { keyPath: 'key' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  const idb = (db, store, mode, fn) => new Promise((res, rej) => {
+    const r = fn(db.transaction(store, mode).objectStore(store));
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+
+  function uid() { return crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now(); }
+  function setStatus(m) { document.getElementById('status').textContent = m || ''; }
+  function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  async function refreshScenarioList(db) {
+    const all = await idb(db, STORE, 'readonly', (s) => s.getAll());
+    all.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    const sel = document.getElementById('scenarioList');
+    const keep = currentId || '';
+    sel.innerHTML =
+      '<option value="__new__">Start a new plan…</option>' +
+      all.map((s) => '<option value="' + s.id + '">' + escapeHtml(s.name || 'Untitled') + '</option>').join('');
+    if (keep && all.some((s) => s.id === keep)) sel.value = keep;
+    else sel.value = '__new__';
+  }
+
+  function defaultPlanName() {
+    return 'Plan ' + new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function scheduleAutosave(params) {
+    if (!idbDb) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => persistPlan(params), 600);
+  }
+
+  async function persistPlan(params) {
+    if (!idbDb) return;
+    try {
+      if (!currentId) {
+        currentId = uid();
+        const nameEl = document.getElementById('scenarioName');
+        if (!nameEl.value.trim()) nameEl.value = defaultPlanName();
+      }
+      const name = document.getElementById('scenarioName').value.trim() || defaultPlanName();
+      const now = new Date().toISOString();
+      const prev = await idb(idbDb, STORE, 'readonly', (s) => s.get(currentId));
+      await idb(idbDb, STORE, 'readwrite', (s) => s.put({
+        id: currentId,
+        name,
+        params,
+        updatedAt: now,
+        createdAt: (prev && prev.createdAt) || now,
+      }));
+      await idb(idbDb, META, 'readwrite', (s) => s.put({ key: 'lastScenarioId', id: currentId }));
+      await refreshScenarioList(idbDb);
+      document.getElementById('scenarioList').value = currentId;
+      setStatus('Saved');
+    } catch (_) {
+      setStatus('Could not save');
+    }
+  }
+
+  async function loadScenario(db, id) {
+    const rec = await idb(db, STORE, 'readonly', (s) => s.get(id));
+    if (!rec) return;
+    currentId = id;
+    fillParams(rec.params);
+    document.getElementById('scenarioName').value = rec.name || '';
+    await idb(db, META, 'readwrite', (s) => s.put({ key: 'lastScenarioId', id }));
+    calculate();
+    setStatus('');
+  }
+
+  async function startNewPlan() {
+    currentId = null;
+    document.getElementById('scenarioName').value = '';
+    fillParams({
+      startDate: toIso(new Date()),
+      planMonths: 36,
+      monthsAfterGoals: 24,
+      startingBalance: 500,
+      annualRatePercent: 3,
+      currency: 'CAD',
+      depositAmount: 500,
+      depositFrequency: 'weekly',
+      goalLadder: [defaultGoalStep()],
+    });
+    calculate();
+  }
+
+  async function boot() {
+    document.querySelector('[name=startDate]').value = toIso(new Date());
+    renderGoalLadder([defaultGoalStep()]);
+    syncFrequencyFields();
+    updateDepositHint();
+    syncGoalModeUI();
+    document.querySelectorAll('[name=goalMode]').forEach((r) => {
+      r.addEventListener('change', () => { syncGoalModeUI(); scheduleCalculate(); });
+    });
+    document.querySelector('[name=targetEndBalance]')?.addEventListener('input', scheduleCalculate);
+    document.querySelector('[name=balanceGoalDrip]')?.addEventListener('change', scheduleCalculate);
+
+    document.querySelectorAll('.result-tabs button[data-result-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.result-tabs button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.result-pane').forEach((p) => p.classList.remove('active'));
+        document.getElementById(btn.dataset.resultTab).classList.add('active');
+        requestAnimationFrame(() => {
+          Object.values(charts).forEach((c) => { if (c) c.resize(); });
+        });
+      });
+    });
+
+    document.getElementById('viewPeriod').addEventListener('change', (e) => {
+      viewPeriodPinned = e.target.value !== 'all';
+      refreshResultsView();
+    });
+    const maEl = document.querySelector('[name=monthsAfterGoals]');
+    const pmEl = document.querySelector('[name=planMonths]');
+    if (maEl) maEl.addEventListener('input', () => { viewPeriodPinned = false; });
+    if (pmEl) pmEl.addEventListener('input', () => { viewPeriodPinned = false; });
+    ['mBalance', 'mGrowth', 'mInterest', 'mDeposits', 'mGoal', 'mGoalMarks'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', refreshResultsView);
+    });
+
+    document.getElementById('planEditor').addEventListener('input', () => {
+      updateDepositHint();
+      scheduleCalculate();
+    });
+    document.getElementById('depositFrequency').addEventListener('change', () => {
+      syncFrequencyFields();
+      updateDepositHint();
+      scheduleCalculate();
+    });
+    document.querySelector('[name=depositIntervalDays]').addEventListener('input', updateDepositHint);
+
+    document.getElementById('btnApplyAdvised').addEventListener('click', () => {
+      if (!currentResult || !currentResult.advice || !currentResult.advice.feasible) return;
+      document.querySelector('[name=depositAmount]').value = currentResult.advice.amount;
+      calculate();
+      setStatus('Applied advised deposit');
+    });
+
+    document.getElementById('btnAddGoal').addEventListener('click', () => {
+      document.getElementById('goalLadder').appendChild(buildGoalRow(defaultGoalStep({ targetMonthlyInterest: 0, dripBefore: true, dripAfter: true, afterDepositAmount: '', afterDepositFrequency: 'same' }), document.querySelectorAll('.goal-row').length));
+      scheduleCalculate();
+    });
+
+    document.getElementById('rollupTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-roll]');
+      if (!btn) return;
+      document.querySelectorAll('#rollupTabs button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRoll = btn.dataset.roll;
+      if (currentResult) renderTable(currentResult, (readParams().currency || 'CAD').toUpperCase());
+    });
+
+    document.getElementById('btnCsv').addEventListener('click', () => {
+      if (!currentResult) return;
+      const ccy = (readParams().currency || 'CAD').toUpperCase();
+      const cols = TABLE_COLS[currentRoll];
+      const lines = [cols.join(',')];
+      const tb = document.querySelector('#tbl tbody');
+      tb.querySelectorAll('tr').forEach((tr) => {
+        lines.push(Array.from(tr.children).map((td) => td.textContent.replace(/,/g, '')).join(','));
+      });
+      navigator.clipboard.writeText(lines.join('\n'));
+      setStatus('CSV copied');
+    });
+
+    idbDb = await openDb();
+    await refreshScenarioList(idbDb);
+    const meta = await idb(idbDb, META, 'readonly', (s) => s.get('lastScenarioId'));
+    document.getElementById('scenarioName').addEventListener('input', () => {
+      if (currentResult) scheduleAutosave(readParams());
+    });
+    document.getElementById('scenarioList').addEventListener('change', async (e) => {
+      if (e.target.value === '__new__') await startNewPlan();
+      else await loadScenario(idbDb, e.target.value);
+    });
+
+    if (meta && meta.id) {
+      await loadScenario(idbDb, meta.id);
+    } else {
+      calculate();
+    }
+  }
+
+  boot().catch(() => { setStatus('IndexedDB blocked'); calculate(); });
+})();
+    </script>
+  </body>
+</html>
