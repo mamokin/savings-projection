@@ -274,6 +274,113 @@
       .tl-milestone-detail { font-size: 10.5px; color: var(--text); }
       .tl-drip-on { color: var(--goal); font-weight: 600; }
       .tl-drip-off { color: var(--tl-payout); font-weight: 600; }
+      .chart-brush-wrap {
+        flex: 1 1 100%;
+        margin-top: 2px;
+        padding: 8px 10px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--panel) 70%, var(--bg));
+      }
+      .chart-brush-head {
+        display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+        font-size: 10px; color: var(--muted); margin-bottom: 4px;
+      }
+      .chart-brush-head strong { color: var(--text); font-weight: 600; }
+      .chart-brush-head button { font-size: 10px; padding: 2px 8px; }
+      #chartBrushLabel { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 500; }
+      .chart-brush-track {
+        position: relative;
+        height: 54px;
+        border-radius: 4px;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+      }
+      .chart-brush-track canvas {
+        display: block !important;
+        width: 100% !important;
+        height: 54px !important;
+        pointer-events: none;
+      }
+      .chart-brush-shade {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: color-mix(in srgb, var(--bg) 55%, transparent);
+        pointer-events: none;
+      }
+      .chart-brush-shade.left { left: 0; }
+      .chart-brush-shade.right { right: 0; }
+      .chart-brush-window {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        box-sizing: border-box;
+        border: 2px solid var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+        cursor: grab;
+        min-width: 8px;
+      }
+      .chart-brush-window:active { cursor: grabbing; }
+      .chart-brush-handle {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 10px;
+        background: var(--accent);
+        opacity: 0.92;
+        cursor: ew-resize;
+        z-index: 2;
+      }
+      .chart-brush-handle.left { left: -5px; border-radius: 3px 0 0 3px; }
+      .chart-brush-handle.right { right: -5px; border-radius: 0 3px 3px 0; }
+      .funding-panel { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
+      .funding-panel legend { font-size: 12px; font-weight: 600; color: var(--text); padding: 0 4px; }
+      #depositFieldsWrap.is-locked { opacity: 0.55; }
+      #depositFieldsWrap.is-locked input,
+      #depositFieldsWrap.is-locked select { pointer-events: none; }
+      .goal-payouts { margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 1px dashed var(--line); }
+      .goal-payouts legend { font-size: 11px; font-weight: 600; padding: 0 4px; }
+      .goal-payouts.is-managed { opacity: 0.85; }
+      .goal-payouts.is-managed input { pointer-events: none; }
+      .plan-summary {
+        margin: 0; padding: 8px 12px; font-size: 12px; line-height: 1.45;
+        border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+        color: var(--text);
+      }
+      .plan-summary strong { color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 2px; }
+      .result-tab-hint { margin: 0; padding: 6px 12px 0; font-size: 11px; color: var(--muted); flex-shrink: 0; border-bottom: 1px solid var(--line); }
+      .verdict-badge {
+        display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.04em; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+        background: color-mix(in srgb, var(--muted) 15%, transparent); color: var(--muted);
+      }
+      .verdict[data-tone="ok"] .verdict-badge { background: color-mix(in srgb, var(--goal) 18%, transparent); color: var(--goal); }
+      .verdict[data-tone="bad"] .verdict-badge { background: color-mix(in srgb, #cf222e 15%, transparent); color: #cf222e; }
+      .verdict[data-tone="mid"] .verdict-badge { background: color-mix(in srgb, #bf8700 15%, transparent); color: #bf8700; }
+      .verdict-next {
+        margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; font-size: 11px; line-height: 1.4;
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        border-left: 3px solid var(--accent);
+      }
+      .verdict-next strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin-bottom: 2px; }
+      .stats-group { margin-bottom: 10px; }
+      .stats-group h4 { margin: 0 0 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+      .stats-group .stats { margin-bottom: 0; }
+      .plan-step-tag { font-size: 9px; font-weight: 700; color: var(--accent); margin-right: 6px; }
+      .plan-acc summary .plan-step-tag { opacity: 0.9; }
+      .goal-presets { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 8px 0; font-size: 10px; color: var(--muted); }
+      .goal-presets button { font-size: 10px; padding: 3px 8px; }
+      .goal-advanced { margin-top: 8px; border: 1px dashed var(--line); border-radius: 6px; padding: 0 8px 8px; }
+      .goal-advanced summary { cursor: pointer; font-size: 11px; font-weight: 600; padding: 6px 0; list-style: none; }
+      .goal-advanced summary::-webkit-details-marker { display: none; }
+      .tl-filters { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+      .tl-filters button { font-size: 10px; padding: 3px 8px; }
+      .tl-filters button.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+      .plan-cheat { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px 8px; font-size: 11px; }
+      .plan-cheat summary { cursor: pointer; font-weight: 600; font-size: 11px; padding: 8px 0; }
+      #chartWindowExplain { margin: 0; flex: 1 1 100%; font-size: 10px; color: var(--muted); }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
@@ -293,11 +400,12 @@
           </label>
           <p id="status" aria-live="polite" style="margin:0;align-self:center;font-size:11px;color:var(--muted)"></p>
         </header>
+        <p class="plan-summary" id="planSummary" aria-live="polite"><strong>Your plan</strong><span id="planSummaryText">Edit the left column to build a projection.</span></p>
 
         <div class="app-main">
           <aside class="plan-col" id="planEditor">
             <details class="plan-acc" open>
-              <summary>Account</summary>
+              <summary><span class="plan-step-tag">1</span>Starting point &amp; timeline</summary>
               <div class="acc-body">
                 <div class="two">
                   <label><span>Start date</span><input name="startDate" type="date" required /></label>
@@ -310,8 +418,15 @@
               </div>
             </details>
             <details class="plan-acc" open>
-              <summary>Deposits</summary>
+              <summary><span class="plan-step-tag">2</span>How money gets in</summary>
               <div class="acc-body">
+                <fieldset class="funding-panel">
+                  <legend>How the account grows</legend>
+                  <label class="check" style="margin:0"><input type="radio" name="fundingStrategy" value="deposits" checked /> I add money on a schedule</label>
+                  <label class="check" style="margin:6px 0 0"><input type="radio" name="fundingStrategy" value="interestOnly" /> Opening balance only — bank pays you interest; it all stays in the account</label>
+                  <p class="explain" id="fundingStrategyHint" style="margin:8px 0 0" aria-live="polite"></p>
+                </fieldset>
+                <div id="depositFieldsWrap">
                 <label><span>Each deposit</span><input name="depositAmount" type="number" min="0" step="0.01" value="500" /></label>
                 <label><span>Schedule</span><span class="explain" id="depositFreqHint" aria-live="polite">Every 7 days from start date.</span>
                   <select name="depositFrequency" id="depositFrequency">
@@ -326,12 +441,13 @@
                 </label>
                 <label id="wrapIntervalDays" class="freq-extra"><span>Days between</span><input name="depositIntervalDays" type="number" min="1" max="3650" step="1" value="7" /></label>
                 <label id="wrapMonthlyDom" class="freq-extra"><span>Day of month</span><input name="monthlyDepositDay" type="number" min="1" max="31" step="1" placeholder="Start day" /></label>
+                </div>
               </div>
             </details>
             <details class="plan-acc" open>
-              <summary>Goal</summary>
+              <summary><span class="plan-step-tag">3</span>What “done” looks like</summary>
               <div class="acc-body">
-                <p class="explain" style="margin:0 0 8px">Pick one aim. Income steps and target balance use the same deposit schedule above.</p>
+                <p class="explain" style="margin:0 0 8px">One finish line for the whole plan. Income steps unlock one after another; balance mode is a single target at plan end.</p>
                 <label class="check" style="margin:0"><input type="radio" name="goalMode" value="income" checked /> Monthly income from the bank (steps)</label>
                 <label class="check" style="margin:4px 0 10px"><input type="radio" name="goalMode" value="balance" /> Set account balance at end of plan</label>
                 <div id="incomeGoalPanel">
@@ -347,26 +463,36 @@
                 </div>
               </div>
             </details>
+            <details class="plan-cheat">
+              <summary>How this app thinks</summary>
+              <ul class="explain" style="margin:6px 0 0;padding-left:1.1rem;line-height:1.45">
+                <li>Interest is credited <strong>once per calendar month-end</strong> (rate ÷ 12).</li>
+                <li>Deposits land on your schedule; goals can change deposits and whether interest stays in the account.</li>
+                <li><strong>Summary</strong> = on track or not; <strong>Story</strong> = month-by-month; charts share the zoom strip below the tabs.</li>
+              </ul>
+            </details>
           </aside>
 
           <main class="results-col" id="resultsPane">
             <nav class="result-tabs" aria-label="Results">
-              <button type="button" class="active" data-result-tab="tabOverview">Overview</button>
-              <button type="button" data-result-tab="tabTimeline">Timeline</button>
-              <button type="button" data-result-tab="tabCharts">Compare</button>
-              <button type="button" data-result-tab="tabNumbers">Numbers</button>
+              <button type="button" class="active" data-result-tab="tabOverview" data-tab-hint="Headline: are you on track? Key numbers and charts for the window you’re viewing.">Summary</button>
+              <button type="button" data-result-tab="tabTimeline" data-tab-hint="Walk through deposits, month-end interest, and goal milestones in order.">Story</button>
+              <button type="button" data-result-tab="tabCharts" data-tab-hint="See when bank interest rivals what you add each month, and where payouts went.">Deposits vs interest</button>
+              <button type="button" data-result-tab="tabNumbers" data-tab-hint="Spreadsheet-style tables for copy/export.">Tables</button>
             </nav>
+            <p class="result-tab-hint" id="resultTabHint" aria-live="polite"></p>
 
             <div class="view-bar">
-              <label class="view-ctl"><span>Time range</span>
-                <select id="viewPeriod" aria-label="Months to show">
+              <label class="view-ctl"><span>Chart data window</span>
+                <select id="viewPeriod" aria-label="Months to show on charts">
                   <option value="6">First 6 months</option>
                   <option value="12">First 12 months</option>
                   <option value="24">First 24 months</option>
-                  <option value="all" selected>Full projection</option>
+                  <option value="all" selected>Entire plan</option>
                   <option value="aftergoals">After goals met only</option>
                 </select>
               </label>
+              <p id="chartWindowExplain" class="explain"></p>
               <div class="metric-toggles" aria-label="Show on charts">
                 <span style="color:var(--muted);font-weight:600">Show:</span>
                 <label><input type="checkbox" id="mBalance" checked /> Account total</label>
@@ -377,17 +503,36 @@
                 <label><input type="checkbox" id="mGoalMarks" checked /> Goal milestones</label>
               </div>
               <p id="viewRangeHint" class="explain" style="margin:0;flex:1 1 100%;display:none"></p>
+              <div class="chart-brush-wrap" id="chartBrushWrap" hidden>
+                <div class="chart-brush-head">
+                  <strong>Chart zoom</strong>
+                  <span>Drag handles or slide the window — updates all charts live.</span>
+                  <button type="button" id="chartBrushReset">Reset zoom</button>
+                  <span id="chartBrushLabel"></span>
+                </div>
+                <div class="chart-brush-track" id="chartBrushTrack" aria-label="Chart time range selection">
+                  <canvas id="cBrushMini" role="presentation"></canvas>
+                  <div class="chart-brush-shade left" id="chartBrushShadeL"></div>
+                  <div class="chart-brush-shade right" id="chartBrushShadeR"></div>
+                  <div class="chart-brush-window" id="chartBrushWindow">
+                    <span class="chart-brush-handle left" id="chartBrushHandleL" role="separator" aria-orientation="vertical"></span>
+                    <span class="chart-brush-handle right" id="chartBrushHandleR" role="separator" aria-orientation="vertical"></span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <section class="result-pane active" id="tabOverview">
               <div id="verdict" class="verdict" data-tone="mid" style="margin-top:0">
+                <span class="verdict-badge" id="verdictBadge">Preview</span>
                 <p class="verdict-title" id="verdictTitle">Run a projection to see your summary.</p>
                 <p class="verdict-sub" id="verdictSub"></p>
+                <p class="verdict-next" id="verdictNext" hidden><strong>Try next</strong><span id="verdictNextText"></span></p>
               </div>
-              <dl class="stats compact" id="stats"></dl>
+              <div id="stats"></div>
               <div id="depositAdviceDiff" class="deposit-diff" hidden aria-live="polite"></div>
               <div class="row" style="margin-bottom:8px">
-                <button type="button" id="btnApplyAdvised" style="font-size:11px" disabled>Use suggested deposit amount</button>
+                <button type="button" id="btnApplyAdvised" style="font-size:11px" disabled>Use minimum deposit on my schedule</button>
               </div>
               <div class="chart-stack wide">
                 <article class="chart-box primary wide">
@@ -404,7 +549,13 @@
             </section>
 
             <section class="result-pane fill" id="tabTimeline">
-              <p class="chart-legend-hint" style="margin:0 0 6px">Uses the same time range as Overview. Highlights show money, interest, and goal progress at a glance.</p>
+              <p class="chart-legend-hint" id="timelineStory" style="margin:0 0 8px;line-height:1.45"></p>
+              <div class="tl-filters" role="group" aria-label="Filter story">
+                <button type="button" class="active" data-tl-filter="all">Everything</button>
+                <button type="button" data-tl-filter="deposit">Deposits only</button>
+                <button type="button" data-tl-filter="month">Month-ends only</button>
+                <button type="button" data-tl-filter="milestone">Milestones only</button>
+              </div>
               <div class="tl-legend" id="playbookLegend" aria-hidden="true">
                 <strong>Key</strong>
                 <span class="tl-badge tl-badge-deposit">Deposit</span>
@@ -772,7 +923,7 @@
   }
 
   function goalsCompletedInPlan(params, planEnd, depositAmt) {
-    const trial = { ...params, depositAmount: depositAmt };
+    const trial = paramsForSimulation({ ...params, depositAmount: depositAmt, fundingStrategy: 'deposits' });
     if ((trial.depositFrequency || 'weekly') === 'none') return 0;
     return simulate(trial, planEnd).goals.completedSteps;
   }
@@ -783,10 +934,18 @@
   }
 
   function paramsForSimulation(params) {
-    if (goalModeFromParams(params) === 'balance') {
-      return { ...params, goalLadder: [] };
+    let p = { ...params };
+    if (goalModeFromParams(p) === 'balance') {
+      p.goalLadder = [];
+    } else if (isInterestOnlyFunding(p) && !interestOnlyMisconfigured(p)) {
+      p = paramsWithFullDrip(p);
     }
-    return params;
+    if (isInterestOnlyFunding(p) && goalModeFromParams(p) === 'balance' && !interestOnlyMisconfigured(p)) {
+      p.depositAmount = 0;
+      p.depositFrequency = 'none';
+      p.balanceGoalDrip = true;
+    }
+    return p;
   }
 
   /** Minimum habit deposit so end balance >= target (balance goal mode) */
@@ -796,8 +955,12 @@
       return { feasible: false, kind: 'balance', reason: 'Enter a target balance.' };
     }
     const freq = params.depositFrequency || 'weekly';
-    if (freq === 'none') {
-      return { feasible: false, kind: 'balance', reason: 'Choose a deposit schedule other than “no more deposits”.' };
+    if (freq === 'none' && !isInterestOnlyFunding(params)) {
+      return {
+        feasible: false,
+        kind: 'balance',
+        reason: 'Choose a deposit schedule, or pick “Opening balance only” under How the account grows.',
+      };
     }
     const simBase = paramsForSimulation(params);
     const dripOn = params.balanceGoalDrip !== false;
@@ -859,10 +1022,86 @@
     };
   }
 
+  function readFundingStrategy() {
+    const el = document.querySelector('[name=fundingStrategy]:checked');
+    return el && el.value === 'interestOnly' ? 'interestOnly' : 'deposits';
+  }
+
+  function isInterestOnlyFunding(params) {
+    if (params.fundingStrategy === 'interestOnly') return true;
+    if (params.fundingStrategy === 'deposits') return false;
+    return (params.depositFrequency || '') === 'none' && (+params.depositAmount || 0) <= 0;
+  }
+
+  function paramsWithFullDrip(params) {
+    const ladder = (params.goalLadder || []).map((g) => ({
+      ...g,
+      dripBefore: true,
+      dripAfter: true,
+      afterDepositAmount: 0,
+      afterDepositFrequency: 'none',
+    }));
+    return {
+      ...params,
+      depositAmount: 0,
+      depositFrequency: 'none',
+      balanceGoalDrip: true,
+      goalLadder: ladder,
+    };
+  }
+
+  function interestOnlyMisconfigured(params) {
+    if (!isInterestOnlyFunding(params)) return false;
+    if (goalModeFromParams(params) === 'balance') {
+      return params.balanceGoalDrip === false;
+    }
+    const ladder = params.goalLadder || [];
+    return ladder.some((g) => !g.dripBefore);
+  }
+
+  function computeInterestOnlyAdvice(params, planEnd) {
+    const ladder = params.goalLadder || [];
+    const need = ladder.length;
+    if (!need) return null;
+    const trial = paramsWithFullDrip(params);
+    const sim = simulate(trial, planEnd);
+    const done = sim.goals.completedSteps;
+    const monthlyRate = (+params.annualRatePercent || 0) / 100 / 12;
+    const balanceForFirst =
+      ladder[0] && monthlyRate > 0 ? (+ladder[0].targetMonthlyInterest || 0) / monthlyRate : null;
+    const base = {
+      kind: 'interestOnly',
+      currentDone: done,
+      need,
+      balanceForFirstTarget: balanceForFirst,
+      endBalance: sim.totals.balance,
+      lastTransition: sim.transitions[sim.transitions.length - 1] || null,
+    };
+    if (done < need) {
+      return {
+        ...base,
+        feasible: false,
+        reason:
+          'With no new deposits and interest reinvested, only ' + done + ' of ' + need +
+          ' income steps finish inside this plan window.',
+      };
+    }
+    return {
+      ...base,
+      feasible: true,
+      posture: 'ahead',
+      firstGoalDate: sim.transitions[0] ? sim.transitions[0].date : null,
+    };
+  }
+
   function computeDepositAdvice(params, planEnd) {
     const ladder = params.goalLadder || [];
     const need = ladder.length;
     if (!need) return null;
+
+    if (isInterestOnlyFunding(params)) {
+      return computeInterestOnlyAdvice(params, planEnd);
+    }
 
     const freq = params.depositFrequency || 'weekly';
     if (freq === 'none' || depositAmount(params) < 0) {
@@ -911,7 +1150,7 @@
     }
     best = Math.round(best * 100) / 100;
 
-    const advisedSim = simulate({ ...params, depositAmount: best }, planEnd);
+    const advisedSim = simulate(paramsForSimulation({ ...params, depositAmount: best, fundingStrategy: 'deposits' }), planEnd);
     let posture = 'on-track';
     if (currentDone >= need) posture = 'ahead';
     else if (current > best + 0.005) posture = 'over-depositing';
@@ -1024,26 +1263,170 @@
     wrap.innerHTML =
       '<h3>Goal step ' + (index + 1) + '</h3>' +
       '<div class="goal-grid">' +
-      '<label><span>Month-end interest to reach ($/month)</span><span class="explain">When the bank credits this much or more at month-end, it counts toward the streak.</span><input data-g="target" type="number" min="0" step="0.01" value="' + (g.targetMonthlyInterest ?? '') + '" /></label>' +
-      '<label><span>Months in a row at target</span><span class="explain">All must meet the dollar target above; then the rules in the box below take effect.</span><input data-g="sustain" type="number" min="1" max="120" step="1" value="' + (g.sustainMonths ?? 1) + '" /></label>' +
+      '<label><span>Month-end payout target ($/month)</span><span class="explain">When the bank credits at least this much at month-end, it counts toward your streak.</span><input data-g="target" type="number" min="0" step="0.01" value="' + (g.targetMonthlyInterest ?? '') + '" /><span class="explain goal-balance-hint" data-g="balanceHint"></span></label>' +
+      '<label><span>Months in a row on target</span><span class="explain">Then the rules below apply for later months.</span><input data-g="sustain" type="number" min="1" max="120" step="1" value="' + (g.sustainMonths ?? 1) + '" /></label>' +
       '</div>' +
+      '<details class="goal-advanced"' + (index === 0 ? ' open' : '') + '>' +
+      '<summary>After this step &amp; bank payouts</summary>' +
+      '<div class="goal-presets"><span>Quick fill:</span>' +
+      '<button type="button" data-preset="stop-drip">Stop deposits, keep compounding</button>' +
+      '<button type="button" data-preset="same">Keep my deposit schedule</button>' +
+      '<button type="button" data-preset="take-payouts">Take payouts (no compounding)</button></div>' +
       '<fieldset class="goal-after">' +
-      '<legend>After this goal is met</legend>' +
-      '<p class="explain">These replace the main Deposits settings for every later month (until another goal step applies).</p>' +
+      '<legend>Deposits after this step</legend>' +
       '<div class="goal-grid">' +
-      '<label><span>How much to contribute each time</span><span class="explain">Use 0 with “Stop contributing” to add no more money.</span><input data-g="afterAmt" type="number" min="0" step="0.01" value="' + (g.afterDepositAmount ?? '') + '" placeholder="e.g. 0" /></label>' +
-      '<label><span>How often to contribute</span><span class="explain">“Keep the deposit schedule…” means same amount and timing as the Deposits section.</span><select data-g="afterFreq">' + freqOpts + '</select></label>' +
+      '<label><span>Each contribution</span><input data-g="afterAmt" type="number" min="0" step="0.01" value="' + (g.afterDepositAmount ?? '') + '" placeholder="0" /></label>' +
+      '<label><span>How often</span><select data-g="afterFreq">' + freqOpts + '</select></label>' +
       '</div></fieldset>' +
-      '<label class="check"><input data-g="dripBefore" type="checkbox"' + (g.dripBefore ? ' checked' : '') + ' /> Reinvest interest while working toward this</label>' +
-      '<p class="explain">If unchecked, interest is paid out each month and does not increase the balance.</p>' +
-      '<label class="check"><input data-g="dripAfter" type="checkbox"' + (g.dripAfter !== false ? ' checked' : '') + ' /> Reinvest all interest after target is met</label>' +
-      '<p class="explain">If checked, month-end interest stays in the account after this step (compound growth).</p>' +
+      '<fieldset class="goal-payouts" data-goal-payouts>' +
+      '<legend>Month-end interest</legend>' +
+      '<label class="check"><input data-g="dripBefore" type="checkbox"' + (g.dripBefore ? ' checked' : '') + ' /> Leave in account while chasing this step</label>' +
+      '<label class="check"><input data-g="dripAfter" type="checkbox"' + (g.dripAfter !== false ? ' checked' : '') + ' /> Keep leaving in account after this step</label>' +
+      '</fieldset></details>' +
       '<button type="button" data-g="remove">Remove</button>';
     wrap.querySelector('[data-g=remove]').addEventListener('click', () => { wrap.remove(); scheduleCalculate(); });
-    const onGoalInput = () => scheduleCalculate();
+    const onGoalInput = () => { updateGoalRowHints(); scheduleCalculate(); };
     wrap.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', onGoalInput));
     wrap.querySelectorAll('input[type=checkbox]').forEach((el) => el.addEventListener('change', onGoalInput));
+    wrap.querySelector('[data-preset=stop-drip]').addEventListener('click', () => {
+      wrap.querySelector('[data-g=afterAmt]').value = 0;
+      wrap.querySelector('[data-g=afterFreq]').value = 'none';
+      wrap.querySelector('[data-g=dripAfter]').checked = true;
+      scheduleCalculate();
+    });
+    wrap.querySelector('[data-preset=same]').addEventListener('click', () => {
+      wrap.querySelector('[data-g=afterAmt]').value = '';
+      wrap.querySelector('[data-g=afterFreq]').value = 'same';
+      scheduleCalculate();
+    });
+    wrap.querySelector('[data-preset=take-payouts]').addEventListener('click', () => {
+      wrap.querySelector('[data-g=dripBefore]').checked = false;
+      wrap.querySelector('[data-g=dripAfter]').checked = false;
+      scheduleCalculate();
+    });
     return wrap;
+  }
+
+  function updateGoalRowHints() {
+    const rate = +document.querySelector('[name=annualRatePercent]')?.value || 0;
+    const ccy = (document.querySelector('[name=currency]')?.value || 'CAD').toUpperCase();
+    const mr = rate / 100 / 12;
+    document.querySelectorAll('.goal-row').forEach((row) => {
+      const hint = row.querySelector('[data-g=balanceHint]');
+      if (!hint) return;
+      const t = +row.querySelector('[data-g=target]')?.value || 0;
+      hint.textContent = mr > 0 && t > 0
+        ? 'Rough balance for that payout at your rate: about ' + fmt(t / mr, ccy) + '.'
+        : '';
+    });
+  }
+
+  let timelineFilter = 'all';
+
+  function applyTimelineFilter() {
+    const root = document.getElementById('playByPlayFull');
+    if (!root) return;
+    root.querySelectorAll('tbody tr').forEach((tr) => {
+      if (tr.classList.contains('month-band')) {
+        tr.style.display = timelineFilter === 'all' ? '' : 'none';
+        return;
+      }
+      let show = true;
+      if (timelineFilter === 'deposit') show = tr.classList.contains('deposit');
+      else if (timelineFilter === 'month') show = tr.classList.contains('month-end');
+      else if (timelineFilter === 'milestone') show = tr.classList.contains('goal-hit');
+      tr.style.display = show ? '' : 'none';
+    });
+  }
+
+  function renderPlanSummary(params, res) {
+    const el = document.getElementById('planSummaryText');
+    if (!el) return;
+    const ccy = (params.currency || 'CAD').toUpperCase();
+    const start = params.startDate ? fmtShortDate(params.startDate) : '—';
+    const open = fmt(+params.startingBalance || 0, ccy);
+    const rate = (+params.annualRatePercent || 0) + '%';
+    const months = +params.planMonths || 36;
+    const fund = isInterestOnlyFunding(params)
+      ? 'interest only (no new deposits)'
+      : depositAmountLabel(params, depositAmount(params));
+    let aim;
+    if (goalModeFromParams(params) === 'balance') {
+      const t = +params.targetEndBalance || 0;
+      aim = t > 0 ? 'balance ' + fmt(t, ccy) + ' by month ' + months : 'set a target balance';
+    } else {
+      const ladder = params.goalLadder || [];
+      const first = ladder[0] ? +ladder[0].targetMonthlyInterest : 0;
+      aim = first > 0
+        ? fmt(first, ccy) + '/mo payout' + (ladder.length > 1 ? ' (' + ladder.length + ' steps)' : '')
+        : 'set income step 1';
+    }
+    const done = res && res.goals ? res.goals.completedSteps + '/' + (res.goals.ladderLength || 0) : null;
+    const prog = done && res.goals.ladderLength ? ' · goals ' + done : '';
+    el.textContent = 'From ' + start + ', ' + open + ' at ' + rate + ' · ' + fund + ' · aiming for ' + aim + ' · ' + months + ' month plan' + prog + '.';
+  }
+
+  function renderChartWindowExplain(res) {
+    const el = document.getElementById('chartWindowExplain');
+    if (!el || !res) return;
+    const pool = chartMonthPool(res).length;
+    const chartN = getChartMonths(res).length;
+    const total = (res.monthly && res.monthly.length) || pool;
+    let t = 'Plan simulates ' + total + ' months. Charts plot ' + chartN + ' month' + (chartN === 1 ? '' : 's') + ' in the selected window';
+    if (chartN < pool) t += ' (zoomed — use Reset zoom on the strip below)';
+    t += '. Story and tables follow the chart window dropdown unless noted.';
+    el.textContent = t;
+  }
+
+  function renderResultTabHint() {
+    const hint = document.getElementById('resultTabHint');
+    const active = document.querySelector('.result-tabs button.active');
+    if (hint && active) hint.textContent = active.dataset.tabHint || '';
+  }
+
+  function renderTimelineStory(params, res, ccy) {
+    const el = document.getElementById('timelineStory');
+    if (!el || !res) return;
+    const dep = res.totals.contributions - (+params.startingBalance || 0);
+    const tr = res.transitions && res.transitions[0];
+    const g = res.goals;
+    let s = 'Over this plan you add about ' + fmt(dep, ccy) + ' beyond opening cash; the bank pays about ' + fmt(res.totals.interest, ccy) + ' interest.';
+    if (g.ladderLength) s += ' Income goals: ' + g.completedSteps + ' of ' + g.ladderLength + ' complete.';
+    if (tr) s += ' First milestone around ' + fmtShortDate(tr.date) + '.';
+    el.textContent = s;
+  }
+
+  function verdictBadgeForTone(tone) {
+    if (tone === 'ok') return 'On track';
+    if (tone === 'bad') return 'Won\'t get there as-is';
+    return 'Worth a look';
+  }
+
+  function renderVerdictNext(params, res, adv, tone, ccy) {
+    const box = document.getElementById('verdictNext');
+    const text = document.getElementById('verdictNextText');
+    if (!box || !text) return;
+    let tip = '';
+    if (interestOnlyMisconfigured(params)) {
+      tip = 'Open step 3 → leave month-end interest in the account, or switch to scheduled deposits in step 2.';
+    } else if (tone === 'bad' && adv && adv.balanceForFirstTarget != null) {
+      tip = 'Raise opening balance toward ' + fmt(adv.balanceForFirstTarget, ccy) + ', lower step 1\'s $/mo target, or extend “months to reach goals”.';
+    } else if (tone === 'bad' && adv && adv.kind !== 'interestOnly' && adv.feasible === false) {
+      tip = 'Open Story tab to see where progress stalls; try a smaller first payout target or longer plan.';
+    } else if (tone === 'bad' && adv && adv.amount != null && depositAmount(params) + 0.01 < adv.amount) {
+      tip = 'Try “Use minimum deposit on my schedule” or nudge “each deposit” slightly above ' + fmt(adv.amount, ccy) + '.';
+    } else if (tone === 'ok' && res.transitions && res.transitions.length) {
+      tip = 'Open Story → Milestones only to see when each step locked in.';
+    } else if (isInterestOnlyFunding(params)) {
+      tip = 'Deposits vs interest tab shows when the bank carries more than your contributions (often never in interest-only mode).';
+    }
+    if (!tip) {
+      box.hidden = true;
+      text.textContent = '';
+      return;
+    }
+    box.hidden = false;
+    text.textContent = tip;
   }
 
   function renderGoalLadder(goals) {
@@ -1051,6 +1434,7 @@
     el.innerHTML = '';
     const list = goals && goals.length ? goals : [defaultGoalStep()];
     list.forEach((g, i) => el.appendChild(buildGoalRow(g, i)));
+    updateGoalRowHints();
   }
 
   function readGoalMode() {
@@ -1068,19 +1452,83 @@
     if (ext) ext.hidden = mode === 'balance';
   }
 
+  function applyInterestOnlyToGoalRows() {
+    document.querySelectorAll('.goal-row [data-g=dripBefore]').forEach((cb) => { cb.checked = true; });
+    document.querySelectorAll('.goal-row [data-g=dripAfter]').forEach((cb) => { cb.checked = true; });
+    document.querySelectorAll('.goal-row [data-g=afterAmt]').forEach((inp) => { inp.value = 0; });
+    document.querySelectorAll('.goal-row [data-g=afterFreq]').forEach((sel) => { sel.value = 'none'; });
+  }
+
+  function applyFundingStrategyToForm(strategy) {
+    if (strategy === 'interestOnly') {
+      const amt = document.querySelector('[name=depositAmount]');
+      if (amt) amt.value = 0;
+      const freq = document.getElementById('depositFrequency');
+      if (freq) freq.value = 'none';
+      const bd = document.querySelector('[name=balanceGoalDrip]');
+      if (bd) bd.checked = true;
+      applyInterestOnlyToGoalRows();
+    } else if (strategy === 'deposits') {
+      const freq = document.getElementById('depositFrequency');
+      if (freq && freq.value === 'none') freq.value = 'weekly';
+    }
+    syncFundingStrategyUI();
+    syncFrequencyFields();
+    updateDepositHint();
+  }
+
+  function syncFundingStrategyUI() {
+    const strategy = readFundingStrategy();
+    const wrap = document.getElementById('depositFieldsWrap');
+    const hint = document.getElementById('fundingStrategyHint');
+    const btn = document.getElementById('btnApplyAdvised');
+    if (wrap) wrap.classList.toggle('is-locked', strategy === 'interestOnly');
+    document.querySelectorAll('[data-goal-payouts]').forEach((fs) => {
+      fs.classList.toggle('is-managed', strategy === 'interestOnly');
+    });
+    if (hint) {
+      hint.textContent = strategy === 'interestOnly'
+        ? 'No scheduled deposits. Goals must be reached from opening cash plus compounded month-end interest. Each goal step keeps payouts in the account (set below is applied for you).'
+        : 'Use the fields below for how much and how often you add money. Turn on “leave interest in the account” on each goal if you want compounding before the target is met.';
+    }
+    if (btn) {
+      if (strategy === 'interestOnly') btn.disabled = true;
+    }
+  }
+
+  function applyAdvisedDepositToForm(advice) {
+    if (!advice || !advice.feasible) return false;
+    if (advice.kind === 'interestOnly') return false;
+    const depRadio = document.querySelector('[name=fundingStrategy][value=deposits]');
+    if (depRadio) depRadio.checked = true;
+    applyFundingStrategyToForm('deposits');
+    const freq = document.getElementById('depositFrequency');
+    if (freq && (freq.value === 'none' || !freq.value)) freq.value = 'weekly';
+    const amtEl = document.querySelector('[name=depositAmount]');
+    if (amtEl) amtEl.value = String(advice.amount);
+    syncFrequencyFields();
+    updateDepositHint();
+    return true;
+  }
+
   function readParams() {
     const habit = Object.fromEntries(new FormData(document.getElementById('form')).entries());
     const goalMode = readGoalMode();
     const balanceGoalDrip = document.querySelector('[name=balanceGoalDrip]')?.checked !== false;
+    const fundingStrategy = readFundingStrategy();
     return {
       ...habit,
       goalMode,
+      fundingStrategy,
       balanceGoalDrip,
       goalLadder: goalMode === 'income' ? readGoalLadderFromDom() : [],
     };
   }
 
   function fillParams(p) {
+    if (p.fundingStrategy == null && p.depositFrequency === 'none' && (+p.depositAmount || 0) <= 0) {
+      p = { ...p, fundingStrategy: 'interestOnly' };
+    }
     const form = document.getElementById('form');
     for (const [k, v] of Object.entries(p)) {
       const el = form.elements.namedItem(k);
@@ -1112,7 +1560,14 @@
       const d = document.querySelector('[name=balanceGoalDrip]');
       if (d) d.checked = false;
     }
+    if (p.fundingStrategy) {
+      const fr = document.querySelector('[name=fundingStrategy][value="' + p.fundingStrategy + '"]');
+      if (fr) fr.checked = true;
+    }
     syncGoalModeUI();
+    if (readFundingStrategy() === 'interestOnly') applyInterestOnlyToGoalRows();
+    syncFundingStrategyUI();
+    updateDepositHint();
   }
 
   function syncFrequencyFields() {
@@ -1121,7 +1576,10 @@
     document.getElementById('wrapMonthlyDom').classList.toggle('visible', f === 'monthly' || f === 'quarterly' || f === 'yearly');
   }
 
-  let charts = { balance: null, interestMonthly: null, compare: null, interest: null };
+  let charts = { balance: null, interestMonthly: null, compare: null, interest: null, brush: null };
+  let chartBrush = { start: 0, end: -1, poolKey: '' };
+  let brushDrag = null;
+  let chartBrushBound = false;
   let currentResult = null;
   let currentRoll = 'deposits';
   let currentId = null;
@@ -1151,12 +1609,263 @@
     return all.slice(0, Math.min(n, all.length));
   }
 
+  function chartMonthPool(res) {
+    return getViewMonths(res) || [];
+  }
+
+  function resetChartBrush(pool) {
+    chartBrush.start = 0;
+    chartBrush.end = pool.length ? pool.length - 1 : -1;
+    chartBrush.poolKey = pool.map((m) => m.key).join('|');
+  }
+
+  function ensureChartBrush(pool) {
+    const key = pool.map((m) => m.key).join('|');
+    if (!pool.length) {
+      chartBrush.poolKey = '';
+      chartBrush.end = -1;
+      return;
+    }
+    if (key !== chartBrush.poolKey) resetChartBrush(pool);
+    else {
+      chartBrush.start = Math.max(0, Math.min(chartBrush.start, pool.length - 1));
+      const end = chartBrush.end < 0 ? pool.length - 1 : chartBrush.end;
+      chartBrush.end = Math.max(chartBrush.start, Math.min(end, pool.length - 1));
+    }
+  }
+
+  function getChartMonths(res) {
+    const pool = chartMonthPool(res);
+    if (!pool.length) return [];
+    ensureChartBrush(pool);
+    return pool.slice(chartBrush.start, chartBrush.end + 1);
+  }
+
+  function brushWindowPercents(poolLen) {
+    if (poolLen <= 0) return { left: 0, width: 100, shadeRLeft: 100 };
+    if (poolLen === 1) return { left: 0, width: 100, shadeRLeft: 100 };
+    const left = (chartBrush.start / poolLen) * 100;
+    const right = ((chartBrush.end + 1) / poolLen) * 100;
+    return { left, width: right - left, shadeRLeft: right };
+  }
+
+  function brushIndexFromX(clientX, trackEl, poolLen) {
+    const rect = trackEl.getBoundingClientRect();
+    const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+    const ratio = rect.width ? x / rect.width : 0;
+    const idx = Math.floor(ratio * poolLen);
+    return Math.max(0, Math.min(idx, poolLen - 1));
+  }
+
+  function setChartBrushRange(start, end, poolLen) {
+    if (poolLen <= 0) return;
+    let s = Math.max(0, Math.min(start, poolLen - 1));
+    let e = Math.max(0, Math.min(end, poolLen - 1));
+    if (s > e) {
+      const t = s;
+      s = e;
+      e = t;
+    }
+    chartBrush.start = s;
+    chartBrush.end = e;
+  }
+
+  function updateChartBrushChrome(res) {
+    const wrap = document.getElementById('chartBrushWrap');
+    const pool = chartMonthPool(res);
+    if (!wrap) return;
+    if (!pool || pool.length < 2) {
+      wrap.hidden = true;
+      return;
+    }
+    wrap.hidden = false;
+    ensureChartBrush(pool);
+    const p = brushWindowPercents(pool.length);
+    const win = document.getElementById('chartBrushWindow');
+    const shadeL = document.getElementById('chartBrushShadeL');
+    const shadeR = document.getElementById('chartBrushShadeR');
+    const label = document.getElementById('chartBrushLabel');
+    if (win) {
+      win.style.left = p.left + '%';
+      win.style.width = p.width + '%';
+    }
+    if (shadeL) {
+      shadeL.style.width = p.left + '%';
+    }
+    if (shadeR) {
+      shadeR.style.left = p.shadeRLeft + '%';
+      shadeR.style.width = Math.max(0, 100 - p.shadeRLeft) + '%';
+    }
+    if (label) {
+      const months = pool.slice(chartBrush.start, chartBrush.end + 1);
+      const span = months.length;
+      const a = months[0];
+      const b = months[months.length - 1];
+      label.textContent =
+        (a ? monthChartLabel(a) : '') + ' – ' + (b ? monthChartLabel(b) : '') +
+        ' (' + span + ' mo' + (span === 1 ? '' : 's') + ' of ' + pool.length + ')';
+    }
+  }
+
+  function renderBrushNavigator(res) {
+    const pool = chartMonthPool(res);
+    const ctx = document.getElementById('cBrushMini');
+    if (!ctx || !pool.length) {
+      destroyChart(charts.brush);
+      charts.brush = null;
+      return;
+    }
+    const c = chartColors();
+    const labels = pool.map(monthChartLabel);
+    const data = pool.map((m) => m.endingBalance);
+    destroyChart(charts.brush);
+    charts.brush = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          data,
+          borderColor: c.a,
+          borderWidth: 1.5,
+          pointRadius: 0,
+          tension: 0.25,
+          fill: true,
+          backgroundColor: 'rgba(9,105,218,0.12)',
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        layout: { padding: { left: 0, right: 0, top: 2, bottom: 0 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          x: { display: false },
+          y: { display: false, min: Math.min(...data) * 0.98, max: Math.max(...data) * 1.02 },
+        },
+      },
+    });
+    updateChartBrushChrome(res);
+  }
+
+  function refreshChartsBrushOnly() {
+    if (!currentResult) return;
+    renderCharts(currentResult, readParams(), { skipBrushNav: true });
+    updateChartBrushChrome(currentResult);
+  }
+
+  function bindChartBrushInteractions() {
+    if (chartBrushBound) return;
+    chartBrushBound = true;
+    const track = document.getElementById('chartBrushTrack');
+    const handleL = document.getElementById('chartBrushHandleL');
+    const handleR = document.getElementById('chartBrushHandleR');
+    const win = document.getElementById('chartBrushWindow');
+    const btnReset = document.getElementById('chartBrushReset');
+    if (!track) return;
+
+    function poolLenNow() {
+      return currentResult ? chartMonthPool(currentResult).length : 0;
+    }
+
+    function endDrag(e) {
+      if (brushDrag && e && track.releasePointerCapture) {
+        try { track.releasePointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      }
+      brushDrag = null;
+    }
+
+    function onMove(e) {
+      if (!brushDrag || !currentResult) return;
+      const n = brushDrag.poolLen;
+      const idx = brushIndexFromX(e.clientX, track, n);
+      if (brushDrag.mode === 'left') {
+        setChartBrushRange(idx, brushDrag.end, n);
+      } else if (brushDrag.mode === 'right') {
+        setChartBrushRange(brushDrag.start, idx, n);
+      } else if (brushDrag.mode === 'pan') {
+        const span = brushDrag.end - brushDrag.start;
+        let ns = idx - brushDrag.anchor;
+        let ne = ns + span;
+        if (ns < 0) {
+          ns = 0;
+          ne = span;
+        }
+        if (ne > n - 1) {
+          ne = n - 1;
+          ns = ne - span;
+        }
+        setChartBrushRange(ns, ne, n);
+      }
+      updateChartBrushChrome(currentResult);
+      refreshChartsBrushOnly();
+    }
+
+    function startDrag(mode, e) {
+      if (!currentResult) return;
+      const pool = chartMonthPool(currentResult);
+      const n = pool.length;
+      if (n < 2) return;
+      ensureChartBrush(pool);
+      const idx = brushIndexFromX(e.clientX, track, n);
+      brushDrag = {
+        mode,
+        poolLen: n,
+        start: chartBrush.start,
+        end: chartBrush.end,
+        anchor: idx - chartBrush.start,
+      };
+      track.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+
+    handleL.addEventListener('pointerdown', (e) => startDrag('left', e));
+    handleR.addEventListener('pointerdown', (e) => startDrag('right', e));
+    win.addEventListener('pointerdown', (e) => {
+      if (e.target === handleL || e.target === handleR) return;
+      startDrag('pan', e);
+    });
+    track.addEventListener('pointerdown', (e) => {
+      if (e.target !== track && e.target !== document.getElementById('cBrushMini')) return;
+      const n = poolLenNow();
+      if (n < 2) return;
+      const idx = brushIndexFromX(e.clientX, track, n);
+      const span = Math.max(2, Math.min(6, Math.ceil(n / 5)));
+      let s = idx - Math.floor(span / 2);
+      let end = s + span - 1;
+      if (s < 0) {
+        s = 0;
+        end = span - 1;
+      }
+      if (end > n - 1) {
+        end = n - 1;
+        s = Math.max(0, end - span + 1);
+      }
+      setChartBrushRange(s, end, n);
+      updateChartBrushChrome(currentResult);
+      refreshChartsBrushOnly();
+    });
+    track.addEventListener('pointermove', onMove);
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        if (!currentResult) return;
+        const pool = chartMonthPool(currentResult);
+        resetChartBrush(pool);
+        updateChartBrushChrome(currentResult);
+        refreshChartsBrushOnly();
+      });
+    }
+  }
+
   function syncViewPeriodForExtension(res, params) {
     const el = document.getElementById('viewPeriod');
     if (!el) return;
     const optAll = el.querySelector('option[value="all"]');
     if (optAll && res.monthly && res.monthly.length) {
-      optAll.textContent = 'Full projection (' + res.monthly.length + ' mo)';
+      optAll.textContent = 'Entire plan (' + res.monthly.length + ' mo)';
     }
     if (viewPeriodPinned) return;
     const ma = Math.max(0, +params.monthsAfterGoals || 0);
@@ -1217,12 +1926,17 @@
     const params = readParams();
     const ccy = (params.currency || 'CAD').toUpperCase();
     syncViewPeriodForExtension(currentResult, params);
+    renderPlanSummary(params, currentResult);
+    renderChartWindowExplain(currentResult);
     renderVerdict(currentResult, params, ccy);
     renderStats(currentResult, params, ccy);
+    renderDepositAdviceDiff(params, currentResult, ccy);
     renderViewRangeHint(currentResult, params);
     renderCharts(currentResult, params);
     renderTable(currentResult, ccy);
     renderPlayByPlay(params, currentResult);
+    renderTimelineStory(params, currentResult, ccy);
+    renderResultTabHint();
     requestAnimationFrame(() => {
       Object.values(charts).forEach((ch) => { if (ch) ch.resize(); });
     });
@@ -1332,6 +2046,7 @@
     const leg = document.getElementById('playbookLegend');
     const moneySample = leg && leg.querySelector('.tl-money');
     if (moneySample) moneySample.textContent = fmt(0, ccy);
+    applyTimelineFilter();
   }
 
   function updateDepositHint() {
@@ -1422,10 +2137,12 @@
     return ann;
   }
 
-  function renderCharts(res, params) {
+  function renderCharts(res, params, opts) {
     const c = chartColors();
     const ccy = (params.currency || 'CAD').toUpperCase();
-    const months = getViewMonths(res);
+    const pool = chartMonthPool(res);
+    ensureChartBrush(pool);
+    const months = getChartMonths(res);
     if (!months.length) return;
     const labels = months.map(monthChartLabel);
     const fullKeys = months.map((m) => m.key);
@@ -1583,6 +2300,10 @@
         },
       });
     }
+    if (!opts || !opts.skipBrushNav) {
+      renderBrushNavigator(res);
+      bindChartBrushInteractions();
+    }
   }
 
   function renderTable(res, ccy) {
@@ -1663,7 +2384,42 @@
     let title = 'Here is how this period looks.';
     let sub = '';
 
-    if (balanceMode && adv) {
+    const interestOnly = isInterestOnlyFunding(params);
+    if (interestOnlyMisconfigured(params)) {
+      tone = 'bad';
+      title = 'Interest-only setup needs payouts left in the account.';
+      sub = goalModeFromParams(params) === 'balance'
+        ? 'Check “Let bank interest count” under the balance goal, or switch to scheduled deposits.'
+        : 'Turn on “Leave interest in the account while chasing this step” on each goal, or choose “I add money on a schedule” in Deposits.';
+    } else if (interestOnly && adv && adv.kind === 'interestOnly') {
+      if (!adv.feasible) {
+        tone = 'bad';
+        title = 'This income target may not be reachable without deposits in this window.';
+        sub = adv.reason || '';
+        if (adv.balanceForFirstTarget != null) {
+          sub += (sub ? ' ' : '') + 'Rough balance for step 1’s monthly payout: about ' + fmt(adv.balanceForFirstTarget, ccy) + '.';
+        }
+        sub += ' Try a longer plan, a lower $/month target, higher opening balance, or switch to scheduled deposits.';
+      } else {
+        tone = 'ok';
+        title = 'Goals can be met with no new deposits — interest compounds in the account.';
+        const when = adv.firstGoalDate ? ' First step locked in around ' + fmtShortDate(adv.firstGoalDate) + '.' : '';
+        sub =
+          'Finished ' + adv.currentDone + ' of ' + adv.need + ' steps in the plan window.' + when +
+          ' End balance about ' + fmt(adv.endBalance, ccy) + '.';
+      }
+    } else if (balanceMode && interestOnly && adv) {
+      if (!adv.feasible || res.totals.balance + 0.01 < adv.target) {
+        tone = 'bad';
+        title = 'Target balance may not be reached from interest alone in this window.';
+        sub = (adv.reason ? adv.reason + ' ' : '') +
+          'Try a longer plan, higher opening balance, or switch to scheduled deposits.';
+      } else {
+        tone = 'ok';
+        title = 'Target ' + fmt(adv.target, ccy) + ' is reachable with no new deposits.';
+        sub = 'Growth comes from month-end interest staying in the account. Projected end ' + fmt(res.totals.balance, ccy) + '.';
+      }
+    } else if (balanceMode && adv) {
       if (!adv.feasible) {
         tone = 'bad';
         title = adv.reason || 'Cannot reach that balance with these settings.';
@@ -1682,7 +2438,7 @@
         sub += 'If you took interest out instead, you would need about ' + depositAmountLabel(params, adv.withoutDripAmount) + '. ';
       }
       sub += 'At that suggestion, the bank would add about ' + fmt(adv.bankContribution, ccy) + ' through interest; you would deposit about ' + fmt(adv.depositTotal, ccy) + ' on top of opening cash.';
-    } else {
+    } else if (!interestOnly) {
       if (adv && !adv.feasible) {
         tone = 'bad';
         title = 'This plan may not hit every income step in time.';
@@ -1712,8 +2468,11 @@
     }
 
     el.dataset.tone = tone;
+    const badge = document.getElementById('verdictBadge');
+    if (badge) badge.textContent = verdictBadgeForTone(tone);
     titleEl.textContent = title;
     subEl.textContent = sub;
+    renderVerdictNext(params, res, adv, tone, ccy);
   }
 
   function diffCell(delta, ccy, betterWhenHigher) {
@@ -1731,6 +2490,29 @@
     const btn = document.getElementById('btnApplyAdvised');
     if (!el) return;
     const adv = res.advice;
+    if (isInterestOnlyFunding(params)) {
+      el.hidden = false;
+      if (interestOnlyMisconfigured(params)) {
+        el.innerHTML =
+          '<h4>Interest-only plan</h4><p class="explain">Payouts must stay in the account. Use Deposits → opening balance only, or turn on reinvest on each goal step.</p>';
+      } else if (adv && adv.kind === 'interestOnly' && !adv.feasible) {
+        el.innerHTML =
+          '<h4>Interest-only plan</h4><p class="explain">' + escapeHtml(adv.reason || '') +
+          (adv.balanceForFirstTarget != null
+            ? ' Balance needed for about ' + escapeHtml(fmt(adv.balanceForFirstTarget, ccy)) + ' per month at your rate (rule of thumb: target ÷ rate÷12).'
+            : '') +
+          '</p>';
+      } else if (adv && adv.kind === 'interestOnly') {
+        el.innerHTML =
+          '<h4>Interest-only plan</h4><p class="explain">No deposit suggestion — you are funding growth from compounded interest only. End balance ' +
+          fmt(adv.endBalance, ccy) + '; ' + adv.currentDone + ' of ' + adv.need + ' income steps complete in the plan window.</p>';
+      } else {
+        el.hidden = true;
+        el.innerHTML = '';
+      }
+      if (btn) btn.disabled = true;
+      return;
+    }
     if (!adv || !adv.feasible) {
       el.hidden = true;
       el.innerHTML = '';
@@ -1748,7 +2530,7 @@
       return;
     }
     if (btn) btn.disabled = false;
-    const advisedRes = simulatePlan({ ...params, depositAmount: sugAmt });
+    const advisedRes = simulatePlan({ ...params, depositAmount: sugAmt, fundingStrategy: 'deposits' });
     const curEnd = res.totals.balance;
     const sugEnd = advisedRes.totals.balance;
     const startBal = +params.startingBalance || 0;
@@ -1796,44 +2578,66 @@
       '<p class="explain">Updates live as you edit. Green = better for your goal; red = worse. Button copies only the deposit amount.</p>';
   }
 
+  function statsGroup(title, pairs) {
+    const cells = pairs.map(([k, v]) =>
+      '<div class="stat"><dt>' + k + '</dt><dd>' + v + '</dd></div>'
+    ).join('');
+    return '<section class="stats-group"><h4>' + title + '</h4><dl class="stats compact">' + cells + '</dl></section>';
+  }
+
   function renderStats(res, params, ccy) {
     const adv = res.advice;
     const windowM = getViewMonths(res);
     const last = windowM[windowM.length - 1];
     const interestSum = windowM.reduce((s, m) => s + m.interest, 0);
     const depositSum = windowM.reduce((s, m) => s + m.deposits, 0);
-    let items;
+    const interestOnly = isInterestOnlyFunding(params);
+    const sugLabel = interestOnly ? 'No deposit needed' : (adv && adv.feasible ? depositAmountLabel(params, adv.amount) : '—');
+    let html = '';
     if (goalModeFromParams(params) === 'balance' && adv && adv.kind === 'balance') {
-      items = [
+      html += statsGroup('Your setup', [
+        ['Funding', interestOnly ? 'Interest only' : 'Scheduled deposits'],
+        ['Each contribution now', depositAmountLabel(params, depositAmount(params))],
+        ['Minimum on your schedule', sugLabel],
+      ]);
+      html += statsGroup('Plan outcome', [
         ['Target at plan end', adv.feasible ? fmt(adv.target, ccy) : '—'],
         ['Projected end balance', fmt(res.totals.balance, ccy)],
-        ['Each deposit now', depositAmountLabel(params, depositAmount(params))],
-        ['Suggested each deposit', adv.feasible ? depositAmountLabel(params, adv.amount) : '—'],
-        ['From bank (at suggestion)', adv.feasible ? fmt(adv.bankContribution, ccy) : '—'],
-        ['You deposit (at suggestion)', adv.feasible ? fmt(adv.depositTotal, ccy) : '—'],
-      ];
+        ['From bank (if at minimum)', adv.feasible ? fmt(adv.bankContribution, ccy) : '—'],
+      ]);
     } else {
-      items = [
-        ['Interest (this range)', fmt(interestSum, ccy)],
-        ['You added (this range)', fmt(depositSum, ccy)],
-        ['Balance (end of range)', last ? fmt(last.endingBalance, ccy) : '—'],
-        ['Typical month-end interest', windowM.length ? fmt(interestSum / windowM.length, ccy) : '—'],
-        ['Each deposit now', depositAmountLabel(params, depositAmount(params))],
-        ['Suggested each deposit', adv && adv.feasible ? depositAmountLabel(params, adv.amount) : '—'],
-      ];
+      html += statsGroup('Your setup', [
+        ['Funding', interestOnly ? 'Interest only' : 'Scheduled deposits'],
+        ['Each contribution now', depositAmountLabel(params, depositAmount(params))],
+        ['Minimum on your schedule', sugLabel],
+      ]);
+      if (interestOnly && adv && adv.balanceForFirstTarget != null) {
+        html += statsGroup('Rule of thumb', [
+          ['Balance for step 1 payout', '≈ ' + fmt(adv.balanceForFirstTarget, ccy)],
+        ]);
+      }
+      html += statsGroup('This chart window', [
+        ['Bank interest total', fmt(interestSum, ccy)],
+        ['You added total', fmt(depositSum, ccy)],
+        ['Avg month-end interest', windowM.length ? fmt(interestSum / windowM.length, ccy) : '—'],
+        ['Balance at window end', last ? fmt(last.endingBalance, ccy) : '—'],
+      ]);
     }
-    document.getElementById('stats').innerHTML = items.map(([k, v]) =>
-      '<div class="stat"><dt>' + k + '</dt><dd>' + v + '</dd></div>'
-    ).join('');
+    const root = document.getElementById('stats');
+    if (root) root.innerHTML = html;
   }
 
   function calculate() {
     const params = readParams();
     if (!params.startDate) params.startDate = toIso(new Date());
     syncFrequencyFields();
+    chartBrush.poolKey = '';
     currentResult = simulatePlan(params);
     const ccy = (params.currency || 'CAD').toUpperCase();
+    updateGoalRowHints();
     syncViewPeriodForExtension(currentResult, params);
+    renderPlanSummary(params, currentResult);
+    renderChartWindowExplain(currentResult);
     renderVerdict(currentResult, params, ccy);
     renderStats(currentResult, params, ccy);
     renderDepositAdviceDiff(params, currentResult, ccy);
@@ -1841,6 +2645,8 @@
     renderCharts(currentResult, params);
     renderTable(currentResult, ccy);
     renderPlayByPlay(params, currentResult);
+    renderTimelineStory(params, currentResult, ccy);
+    renderResultTabHint();
     scheduleAutosave(params);
     requestAnimationFrame(() => {
       Object.values(charts).forEach((c) => { if (c) c.resize(); });
@@ -1940,6 +2746,7 @@
       startingBalance: 500,
       annualRatePercent: 3,
       currency: 'CAD',
+      fundingStrategy: 'deposits',
       depositAmount: 500,
       depositFrequency: 'weekly',
       goalLadder: [defaultGoalStep()],
@@ -1953,6 +2760,13 @@
     syncFrequencyFields();
     updateDepositHint();
     syncGoalModeUI();
+    syncFundingStrategyUI();
+    document.querySelectorAll('[name=fundingStrategy]').forEach((r) => {
+      r.addEventListener('change', () => {
+        applyFundingStrategyToForm(readFundingStrategy());
+        scheduleCalculate();
+      });
+    });
     document.querySelectorAll('[name=goalMode]').forEach((r) => {
       r.addEventListener('change', () => { syncGoalModeUI(); scheduleCalculate(); });
     });
@@ -1965,14 +2779,25 @@
         btn.classList.add('active');
         document.querySelectorAll('.result-pane').forEach((p) => p.classList.remove('active'));
         document.getElementById(btn.dataset.resultTab).classList.add('active');
+        renderResultTabHint();
         requestAnimationFrame(() => {
           Object.values(charts).forEach((c) => { if (c) c.resize(); });
         });
       });
     });
+    renderResultTabHint();
+
+    document.querySelectorAll('[data-tl-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        timelineFilter = btn.dataset.tlFilter || 'all';
+        document.querySelectorAll('[data-tl-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+        applyTimelineFilter();
+      });
+    });
 
     document.getElementById('viewPeriod').addEventListener('change', (e) => {
       viewPeriodPinned = e.target.value !== 'all';
+      chartBrush.poolKey = '';
       refreshResultsView();
     });
     const maEl = document.querySelector('[name=monthsAfterGoals]');
@@ -1996,10 +2821,10 @@
     document.querySelector('[name=depositIntervalDays]').addEventListener('input', updateDepositHint);
 
     document.getElementById('btnApplyAdvised').addEventListener('click', () => {
-      if (!currentResult || !currentResult.advice || !currentResult.advice.feasible) return;
-      document.querySelector('[name=depositAmount]').value = currentResult.advice.amount;
+      if (!currentResult || !currentResult.advice) return;
+      if (!applyAdvisedDepositToForm(currentResult.advice)) return;
       calculate();
-      setStatus('Applied advised deposit');
+      setStatus('Applied minimum deposit on your schedule');
     });
 
     document.getElementById('btnAddGoal').addEventListener('click', () => {
