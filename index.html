@@ -1193,10 +1193,10 @@
       const last = sim.transitions[sim.transitions.length - 1];
       if (last) {
         const extEnd = addDays(addMonths(parseIso(last.date), monthsAfterGoals), -1);
-        if (extEnd > planEnd) {
+            if (extEnd >= planEnd) {
           sim = simulate(simParams, extEnd);
           simEnd = extEnd;
-          extendedAfterGoals = true;
+          extendedAfterGoals = extEnd > planEnd;
         }
       }
     }
@@ -1593,10 +1593,18 @@
     calcTimer = setTimeout(() => calculate(), 400);
   }
 
+  function hasExtendedMonthRange(res) {
+    if (!res || !res.monthly || !res.monthly.length) return false;
+    if (res.extendedAfterGoals) return true;
+    const ma = Math.max(0, +res.monthsAfterGoals || 0);
+    const pm = Math.max(0, +res.planMonths || 0);
+    return ma > 0 && res.monthly.length > pm;
+  }
+
   function getViewMonths(res) {
     const all = res.monthly || [];
     const el = document.getElementById('viewPeriod');
-    const v = el ? el.value : '12';
+    const v = el ? el.value : 'all';
     if (v === 'aftergoals') {
       const last = res.transitions && res.transitions[res.transitions.length - 1];
       if (!last) return all.slice(0, Math.min(12, all.length));
@@ -1610,6 +1618,8 @@
   }
 
   function chartMonthPool(res) {
+    const all = res.monthly || [];
+    if (hasExtendedMonthRange(res)) return all;
     return getViewMonths(res) || [];
   }
 
@@ -1883,30 +1893,38 @@
     }
     if (viewPeriodPinned) return;
     const ma = Math.max(0, +params.monthsAfterGoals || 0);
-    if (goalModeFromParams(params) === 'income' && ma > 0 && res.extendedAfterGoals) {
+    if (goalModeFromParams(params) === 'income' && ma > 0 && hasExtendedMonthRange(res)) {
       el.value = 'all';
+      chartBrush.poolKey = '';
     }
   }
 
   function renderViewRangeHint(res, params) {
     const hint = document.getElementById('viewRangeHint');
     if (!hint) return;
-    const shown = getViewMonths(res).length;
+    const poolLen = chartMonthPool(res).length;
+    const shown = getChartMonths(res).length;
     const total = (res.monthly && res.monthly.length) || 0;
-    if (res.extendedAfterGoals && shown < total) {
+    if (hasExtendedMonthRange(res) && shown < poolLen) {
       hint.style.display = 'block';
       hint.innerHTML =
-        'Charts show ' + shown + ' of ' + total + ' months (includes ' + (+params.monthsAfterGoals || 0) + ' after goals). ' +
-        '<button type="button" id="btnViewFull" style="font-size:11px;padding:2px 6px;margin-left:4px">Show full projection</button>';
+        'Charts show ' + shown + ' of ' + poolLen + ' months (' + (+params.monthsAfterGoals || 0) + ' after goals). ' +
+        '<button type="button" id="btnViewFull" style="font-size:11px;padding:2px 6px;margin-left:4px">Show entire plan on charts</button>';
       const btn = document.getElementById('btnViewFull');
       if (btn) {
         btn.onclick = () => {
           const sel = document.getElementById('viewPeriod');
           if (sel) sel.value = 'all';
-          viewPeriodPinned = true;
+          viewPeriodPinned = false;
+          chartBrush.poolKey = '';
+          resetChartBrush(chartMonthPool(currentResult));
           refreshResultsView();
         };
       }
+    } else if (hasExtendedMonthRange(res) && getViewMonths(res).length < total) {
+      hint.style.display = 'block';
+      hint.innerHTML =
+        'Dropdown shows ' + getViewMonths(res).length + ' of ' + total + ' months. Choose “Entire plan” or reset chart zoom.';
     } else {
       hint.style.display = 'none';
       hint.innerHTML = '';
@@ -1996,7 +2014,7 @@
     const streak = {};
     ladder.forEach((_, i) => { streak[i] = 0; });
 
-    const viewKeys = new Set(getViewMonths(sim).map((m) => m.key));
+    const viewKeys = new Set(chartMonthPool(sim).map((m) => m.key));
     let body = '';
     for (const m of sim.monthly) {
       if (viewKeys.size && !viewKeys.has(m.key)) continue;
