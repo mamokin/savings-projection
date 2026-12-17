@@ -1702,13 +1702,14 @@
       const a = months[0];
       const b = months[months.length - 1];
       label.textContent =
-        (a ? monthChartLabel(a) : '') + ' – ' + (b ? monthChartLabel(b) : '') +
+        (a ? monthEndTooltipLabel(a) : '') + ' – ' + (b ? monthEndTooltipLabel(b) : '') +
         ' (' + span + ' mo' + (span === 1 ? '' : 's') + ' of ' + pool.length + ')';
     }
   }
 
   function renderBrushNavigator(res) {
     const pool = chartMonthPool(res);
+    const brushCcy = (readParams().currency || 'CAD').toUpperCase();
     const ctx = document.getElementById('cBrushMini');
     if (!ctx || !pool.length) {
       destroyChart(charts.brush);
@@ -1738,7 +1739,20 @@
         maintainAspectRatio: false,
         animation: false,
         layout: { padding: { left: 0, right: 0, top: 2, bottom: 0 } },
-        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            enabled: true,
+            callbacks: {
+              title: (items) => {
+                if (!items.length) return '';
+                const m = pool[items[0].dataIndex];
+                return m ? monthEndTooltipLabel(m) : '';
+              },
+              label: (ctx) => 'Balance: ' + fmt(ctx.raw, brushCcy),
+            },
+          },
+        },
         scales: {
           x: { display: false },
           y: { display: false, min: Math.min(...data) * 0.98, max: Math.max(...data) * 1.02 },
@@ -1901,7 +1915,22 @@
 
   function monthChartLabel(m) {
     const d = parseIso(m.key + '-01');
-    return d.toLocaleDateString(undefined, { month: 'short', year: '2-digit' });
+    return d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  }
+
+  /** Month-end calendar date for chart tooltips (interest credits at month-end). */
+  function monthEndTooltipLabel(m) {
+    if (!m || !m.key) return '';
+    const end = endOfMonth(parseIso(m.key + '-01'));
+    return fmtShortDate(toIso(end));
+  }
+
+  function monthChartTooltipTitle(months) {
+    return (items) => {
+      if (!items || !items.length) return '';
+      const m = months[items[0].dataIndex];
+      return m ? monthEndTooltipLabel(m) : (items[0].label || '');
+    };
   }
 
   function readMetricToggles() {
@@ -2157,15 +2186,20 @@
     const ladder = params.goalLadder || [];
     const goalLine = ladder[0] ? +ladder[0].targetMonthlyInterest || 0 : 0;
 
+    const tooltipTitle = monthChartTooltipTitle(months);
     const basePlugins = {
       legend: { labels: { color: c.text, boxWidth: 12, font: { size: 11 } } },
-      tooltip: { mode: 'index', intersect: false, callbacks: { label: moneyTooltip(ccy) } },
+      tooltip: {
+        mode: 'index', intersect: false,
+        callbacks: { title: tooltipTitle, label: moneyTooltip(ccy) },
+      },
     };
     const balancePlugins = {
       legend: basePlugins.legend,
       tooltip: {
         mode: 'index', intersect: false,
         callbacks: {
+          title: tooltipTitle,
           label: balanceCompositionTooltip(ccy, months),
           afterBody: (items) => {
             if (!items.length) return '';
