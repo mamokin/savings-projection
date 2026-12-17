@@ -1182,24 +1182,40 @@
     return { start, planMonths, planEnd, monthsAfterGoals };
   }
 
+  function resolveSimulationEnd(params, simParams, planEnd, monthsAfterGoals) {
+    let endDate = planEnd;
+    let extendedAfterGoals = false;
+    const income = goalModeFromParams(params) === 'income';
+    const ma = Math.max(0, monthsAfterGoals);
+    if (!income || ma <= 0) return { endDate, extendedAfterGoals };
+
+    const probe = simulate(simParams, planEnd);
+    const need = probe.goals.ladderLength;
+    if (need > 0 && probe.goals.completedSteps >= need) {
+      const last = probe.transitions[probe.transitions.length - 1];
+      let extEnd = last
+        ? addDays(addMonths(parseIso(last.date), ma), -1)
+        : addDays(addMonths(planEnd, ma), -1);
+      if (extEnd.getTime() < planEnd.getTime()) {
+        extEnd = addDays(addMonths(planEnd, ma), -1);
+      }
+      if (extEnd.getTime() > planEnd.getTime()) {
+        endDate = extEnd;
+        extendedAfterGoals = true;
+      }
+    }
+    return { endDate, extendedAfterGoals };
+  }
+
+  function simulationMonthCount(res) {
+    return (res && res.monthly && res.monthly.length) || 0;
+  }
+
   function simulatePlan(params) {
     const { start, planMonths, planEnd, monthsAfterGoals } = planHorizon(params);
     const simParams = paramsForSimulation(params);
-    let sim = simulate(simParams, planEnd);
-    let simEnd = planEnd;
-    let extendedAfterGoals = false;
-    const need = goalModeFromParams(params) === 'income' ? (params.goalLadder || []).length : 0;
-    if (monthsAfterGoals > 0 && need > 0 && sim.goals.completedSteps >= need) {
-      const last = sim.transitions[sim.transitions.length - 1];
-      if (last) {
-        const extEnd = addDays(addMonths(parseIso(last.date), monthsAfterGoals), -1);
-            if (extEnd >= planEnd) {
-          sim = simulate(simParams, extEnd);
-          simEnd = extEnd;
-          extendedAfterGoals = extEnd > planEnd;
-        }
-      }
-    }
+    const { endDate, extendedAfterGoals } = resolveSimulationEnd(params, simParams, planEnd, monthsAfterGoals);
+    const sim = simulate(simParams, endDate);
     const advice = goalModeFromParams(params) === 'balance'
       ? computeDepositForTargetBalance(params, planEnd)
       : computeDepositAdvice(params, planEnd);
@@ -1208,7 +1224,7 @@
       planMonths,
       planStart: start,
       planEnd,
-      simEnd,
+      simEnd: endDate,
       monthsAfterGoals,
       extendedAfterGoals,
       advice,
@@ -1619,7 +1635,9 @@
 
   function chartMonthPool(res) {
     const all = res.monthly || [];
-    if (hasExtendedMonthRange(res)) return all;
+    const el = document.getElementById('viewPeriod');
+    const v = el ? el.value : 'all';
+    if (v === 'all' || hasExtendedMonthRange(res)) return all;
     return getViewMonths(res) || [];
   }
 
@@ -1888,8 +1906,9 @@
     const el = document.getElementById('viewPeriod');
     if (!el) return;
     const optAll = el.querySelector('option[value="all"]');
-    if (optAll && res.monthly && res.monthly.length) {
-      optAll.textContent = 'Entire plan (' + res.monthly.length + ' mo)';
+    if (optAll) {
+      const n = simulationMonthCount(res);
+      optAll.textContent = n ? 'Entire plan (' + n + ' mo)' : 'Entire plan';
     }
     if (viewPeriodPinned) return;
     const ma = Math.max(0, +params.monthsAfterGoals || 0);
@@ -1973,6 +1992,10 @@
     const params = readParams();
     const ccy = (params.currency || 'CAD').toUpperCase();
     syncViewPeriodForExtension(currentResult, params);
+    if (hasExtendedMonthRange(currentResult)) {
+      chartBrush.poolKey = '';
+      resetChartBrush(chartMonthPool(currentResult));
+    }
     renderPlanSummary(params, currentResult);
     renderChartWindowExplain(currentResult);
     renderVerdict(currentResult, params, ccy);
@@ -2688,6 +2711,10 @@
     const ccy = (params.currency || 'CAD').toUpperCase();
     updateGoalRowHints();
     syncViewPeriodForExtension(currentResult, params);
+    if (hasExtendedMonthRange(currentResult)) {
+      chartBrush.poolKey = '';
+      resetChartBrush(chartMonthPool(currentResult));
+    }
     renderPlanSummary(params, currentResult);
     renderChartWindowExplain(currentResult);
     renderVerdict(currentResult, params, ccy);
